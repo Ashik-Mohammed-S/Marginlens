@@ -14,7 +14,7 @@ class Direct(HTTPRedirectHandler):
 
 def fetch(url):
     parsed = urlsplit(url)
-    if parsed.scheme != "https" or parsed.netloc != "data.medicaid.gov":
+    if parsed.scheme != "https" or parsed.netloc not in {"data.medicaid.gov", "download.medicaid.gov"}:
         raise ValueError("Unapproved source")
     return build_opener(Direct).open(Request(url, headers={"User-Agent": "PharmaPulse/1.0"}), timeout=90)
 
