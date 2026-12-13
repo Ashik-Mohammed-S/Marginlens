@@ -1,5 +1,24 @@
 # PharmaPulse | Medicaid reimbursement explorer
 
+## Current release · 2025 Q1 through 2026 Q2
+
+On the PharmaPulse delivery **push** or scheduled run, download **pharmapulse-2025-2026** and open index.html. The standalone file provides six quarters of published state amounts, coverage, a national top-ten NDC ranking per quarter and an exploratory persistence baseline. The package includes a manifest and browser previews. The separate pharmapulse-offline artifact contains only the older 2024 study.
+
+Source: CMS [2025](https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536) and [2026](https://data.medicaid.gov/dataset/2957a7f9-9a15-453e-9afd-3bbdcbac8fd3), files dated November 24, 2026. Data is quarterly, subject to reporting revisions and incomplete because of suppression. For example, 2026 Q2 has 160,959,119 published prescriptions versus 177,855,548 in Q1. Do not infer demand or margin from this difference.
+
+Run from the root with Python 3.12, network access and at least 2 GB of free disk space:
+
+    python pharmapulse/catalog.py
+    python pharmapulse/refresh.py
+
+The raw downloads stay in cms_stage/. Annual aggregates in annual/ are cached by SHA-256. Both CSVs are downloaded for verification on each check. In CI, unchanged years reuse their aggregates. Revisions require updating the reviewed pins, quarter controls and labels. Delete the local aggregate cache before changing transformation logic. The Monday 02:17 UTC schedule starts only once merged into the default branch. No automatic public deployment or production access.
+
+Records are unique by quarter, state, delivery system and NDC within each year. XX totals are excluded. Suppressed records count toward coverage only. Malformed suppressed NDCs are counted separately with a 0.01% ceiling. Suppression changes can distort the quarterly comparison. A 15% absolute change triggers a review flag, not a statistical anomaly diagnosis. The carry-forward benchmark shows mean absolute error in dollars using only consecutive available pairs up to the selected quarter, minimum three. No claims of model accuracy on future data.
+
+The dbt model pharmapulse_quarters independently checks the 2024 baseline using the existing MarginLens dbt build. The new 2025–26 release uses the streaming Python path.
+
+## Historical study · 2024 H1
+
 How did published Medicaid reimbursements change from Q1 to Q2 2024? Explore by state and delivery system. This is a historical extract, independent of the synthetic MarginLens dashboard.
 
 From the repository root with Python 3.12 and Node 22 or later:

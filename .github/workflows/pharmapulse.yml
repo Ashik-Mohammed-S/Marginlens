@@ -51,3 +51,11 @@ jobs:
           restore-keys: |
             cms-${{ hashFiles('pharmapulse/refresh.py') }}-
       - run: python3 -u pharmapulse/refresh.py
+      - name: Validate dashboard in Chrome
+        run: python3 pharmapulse/browser_check.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pharmapulse-2025-2026
+          path: delivery/
+          retention-days: 30
+          if-no-files-found: error

@@ -74,6 +74,46 @@ def aggregate(path, year):
     return result, top
 
 
+EXPECTED = {
+  "2025 Q1": [
+    1253487,
+    651362,
+    183082902,
+    2632828800476
+  ],
+  "2025 Q2": [
+    1247886,
+    647197,
+    176688713,
+    2647976745202
+  ],
+  "2025 Q3": [
+    1249793,
+    649141,
+    180729478,
+    2846946335050
+  ],
+  "2025 Q4": [
+    1250103,
+    649214,
+    178850486,
+    2747171341345
+  ],
+  "2026 Q1": [
+    1235854,
+    636927,
+    177855548,
+    2683761990710
+  ],
+  "2026 Q2": [
+    1214106,
+    632586,
+    160959119,
+    2493354611464
+  ]
+}
+
+
 def release(stage, cache, output):
     manifest = json.loads((stage/'manifest.json').read_text())
     cache.mkdir(exist_ok=True)
@@ -97,6 +137,8 @@ def release(stage, cache, output):
         subset = [r for r in rows if r[0] == period]
         totals = [sum(r[i] or 0 for r in subset) for i in range(3,7)]
         print('SUMMARY', period, totals)
+        if totals != EXPECTED[period]:
+            raise ValueError('Quarterly controls failed')
         if len({r[1] for r in subset}) < 30 or not top[period] or min(totals[2:]) <= 0:
             raise ValueError('Incomplete quarter')
     payload = json.dumps([rows,top], ensure_ascii=True).replace('<', r'\u003c')
