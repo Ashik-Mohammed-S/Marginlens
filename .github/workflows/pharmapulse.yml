@@ -4,6 +4,8 @@ on:
     paths: ['pharmapulse/**', 'tests/test_pharmapulse.py', '.github/workflows/pharmapulse.yml']
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 2 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,3 +44,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 pharmapulse/catalog.py
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: annual
+          key: cms-${{ hashFiles('pharmapulse/refresh.py') }}-${{ hashFiles('cms_stage/manifest.json') }}
+          restore-keys: |
+            cms-${{ hashFiles('pharmapulse/refresh.py') }}-
+      - run: python3 -u pharmapulse/refresh.py
