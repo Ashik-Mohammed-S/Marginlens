@@ -4,13 +4,33 @@
 <title>PharmaPulse • Medicaid reimbursement</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f5f6;color:#102e42;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}header{background:#09293c;color:white}main,header div{max-width:1120px;margin:auto;padding:28px 4%}header b{color:#61e1c6;letter-spacing:1px}h1{font-size:clamp(26px,4vw,42px);margin:22px 0 4px;line-height:1.2}header p{color:#bcdae5;margin:8px 0}section,article{background:white;padding:22px;border:1px solid #dbe5e9;border-radius:12px}form,#cards,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}select{font:inherit;color:inherit;display:block;width:100%;padding:10px;border:1px solid #adc4cc;border-radius:7px;background:white}label,small{font-size:14px;color:#476571}strong{display:block;font-size:clamp(23px,3vw,32px)}.split{grid-template-columns:1.6fr 1fr}h2{font-size:18px;margin:0 0 14px}button{display:grid;grid-template-columns:32px auto 84px;align-items:center;width:100%;background:white;color:inherit;border:0;cursor:pointer;font:inherit;font-size:14px;padding:7px 0;text-align:right}button:hover{background:#eaf7f5}i{display:block;background:#138378;height:13px;border-radius:0 4px 4px 0;margin-left:8px}article{background:#dff3ef}a{color:#006963}footer{font-size:13px;color:#436070}#note{font-weight:600} @media(max-width:720px){.split,#cards,form{grid-template-columns:1fr}section{padding:15px}}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;text-align:right;border-bottom:1px solid #dbe5e9}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}section{overflow:auto}#trend{display:flex;gap:6px;align-items:end;height:156px;margin:12px 0}#trend button{display:flex;flex:1;min-width:62px;flex-direction:column;justify-content:end;align-items:center;font-size:12px}#trend i{background:#127969;width:80%;margin:4px}#trend button[aria-pressed=true] i{background:#0a3048}#trend button:hover i{background:#089e93}h2{margin-top:6px}footer{margin-top:20px}#alert{color:#884600} @media(max-width:540px){#trend{overflow-x:auto}td,th{font-size:12px}}</style>
-<header><div><b>PharmaPulse &nbsp; / &nbsp; MEDICAID</b><h1>Where did reimbursements change?</h1><p>US state drug utilization · 2025 Q1 – 2026 Q2 · Published amounts before rebates</p></div></header>
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;text-align:right;border-bottom:1px solid #dbe5e9}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}section{overflow:auto}#trend{display:flex;gap:6px;align-items:end;height:156px;margin:12px 0}#trend button{display:flex;flex:1;min-width:62px;flex-direction:column;justify-content:end;align-items:center;font-size:12px}#trend i{background:#127969;width:80%;margin:4px}#trend button[aria-pressed=true] i{background:#0a3048}#trend button:hover i{background:#089e93}h2{margin-top:6px}footer{margin-top:20px}#alert{color:#884600} @media(max-width:540px){#trend{overflow-x:auto}td,th{font-size:12px}}
+header{background:linear-gradient(112deg,#09293c 35%,#08505a);border-bottom:4px solid #32ceb2}
+header b{letter-spacing:2px;font-size:14px}
+#cards section{border-top:3px solid #137970}
+#cards strong{letter-spacing:-1px}
+article{background:#fff}hr{border:0;border-top:1px solid #cbdde2;margin:21px 0}
+#drivers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+#drivers div{padding:14px;background:#e3f4ef;border-radius:8px}
+#drivers div:last-child{background:#102e42;color:white}
+#drivers strong{font-size:clamp(20px,2vw,26px)}
+#bridge{margin-bottom:20px}#bridge h2{margin:0}
+#modelTable td:nth-child(2),#modelTable th:nth-child(2){text-align:right}
+#modelTable tbody tr:first-child{color:#00685b;font-weight:700}
+#modelTable{margin-bottom:15px}article,.split>*{min-width:0}
+#forecast{font-weight:600}#alert:empty{display:none}
+#trend{overflow-x:auto}#trend button{min-width:58px}
+#bars button[aria-pressed=true]{background:#d8efeb}
+#reset{display:inline-block;width:auto;font-size:14px;color:#006963;text-decoration:underline}
+@media(max-width:720px){#drivers{grid-template-columns:1fr}#drivers div{display:flex;justify-content:space-between;align-items:center}#cards{gap:6px}#cards section{padding:10px 14px}}
+</style>
+<header><div><b>PharmaPulse &nbsp; / &nbsp; MEDICAID</b><h1>Medicaid reimbursement trends</h1><p>US state drug utilization · 2025 Q1 – 2026 Q2 · Published amounts before rebates</p></div></header>
 <main>
 <form><label>Quarter<select id="period"></select></label><label>Delivery system<select id="mode"><option value="">All systems</option><option value="FFSU">Fee for service</option><option value="MCOU">Managed care</option></select></label><label>State<select id="state"><option value="">All reporting states</option></select></label></form>
 <div id="cards" aria-live="polite"></div>
-<div class="split"><section><h2>Quarterly reimbursements</h2><small>Select any quarter to update the analysis</small><div id="trend"></div><h2>Top states by reimbursement</h2><small>Selected system and quarter · Select a state to filter</small><div id="bars"></div></section>
-<article><h2 id="focus"></h2><p id="note"></p><p id="alert"></p><hr><h2>Data coverage</h2><p id="coverage"></p><small>Suppression is measured by rows. The share of dollars withheld is unknown. Reporting coverage can change between quarters.</small><hr><h2>Next-quarter baseline</h2><p id="forecast"></p><small>Uses the last published amount. Error is the mean absolute difference across previous consecutive quarters within this selection. Six or fewer observations cannot establish seasonality.</small></article></div>
+<section id="bridge" aria-live="polite"><h2 id="driverHeading">What changed?</h2><div id="drivers"></div><small id="method"></small></section>
+<div class="split"><section><h2>Quarterly reimbursements</h2><small>Select any quarter to update the analysis</small><div id="trend"></div><h2>Top states by reimbursement</h2><small>Selected system and quarter · Select a state to filter</small><div id="bars"></div><button type="button" id="reset">Show all reporting states</button></section>
+<article><h2 id="focus"></h2><p id="note"></p><p id="alert"></p><hr><h2>Data coverage</h2><p id="coverage"></p><small>Suppression is measured by rows. The share of dollars withheld is unknown. Reporting coverage can change between quarters.</small><hr><h2>Next-quarter estimates</h2><p id="forecast"></p><table id="modelTable"><thead><tr><th>Method</th><th>Estimate</th><th>Avg. error</th></tr></thead><tbody id="models"></tbody></table><small>Average absolute error on the same past quarters, each predicted using only earlier data. Exponential smoothing weights the newest value at 50%. Short histories limit confidence.</small></article></div>
 <section><h2 id="caption"></h2><p>National ranking across both systems, independent of state and system filters. Product labels may be abbreviated. Each NDC represents a specific package.</p>
 <table><thead><tr><th>NDC</th><th>Product</th><th>Prescriptions</th><th>Reimbursed</th><th>Per Rx</th></tr></thead><tbody id="drugs"></tbody></table></section>
 <footer>Source: CMS State Drug Utilization Data · <a href="https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536">2025</a> and <a href="https://data.medicaid.gov/dataset/2957a7f9-9a15-453e-9afd-3bbdcbac8fd3">2026</a> · November 2026 releases. National XX rows excluded. Aggregates reflect published state payments before rebates. They do not measure profit or savings.</footer></main>
@@ -32,6 +52,43 @@ const periods=Object.keys(topDrugs).sort();
 for(const p of periods.slice().reverse())el('period').add(new Option(p,p));
 const set=(id,text)=>el(id).textContent=text;
 const per=x=>x.rx?'$'+(x.paid/100/x.rx).toFixed(2):'Unavailable';
+// Amounts are in cents. Never impute a suppressed quarter.
+function compare(y) {
+  const methods = [
+    ['Last quarter', a => a.at(-1)],
+    ['Two-quarter mean', a => (a.at(-1)+a.at(-2))/2],
+    ['Exponential smoothing', a => a.reduce((level,x)=>0.5*x+0.5*level)]
+  ];
+  const history = y.slice(y.lastIndexOf(null)+1);
+  if (history.length < 5) return [];
+  return methods.map(([name,predict])=>{
+    const errors = history.slice(2).map((actual,i)=>Math.abs(actual-predict(history.slice(0,i+2))));
+    return {name,next:predict(history),mae:errors.reduce((a,b)=>a+b,0)/errors.length,tests:errors.length};
+  }).sort((a,b)=>a.mae-b.mae);
+}
+
+function explain(previous,current) {
+  if (!previous || previous.rx<=0 || current.rx<=0 || previous.paid===null || current.paid===null) return null;
+  const net = current.paid-previous.paid;
+  const volume = Math.round((current.rx-previous.rx)*previous.paid/previous.rx);
+  return {volume,rate:net-volume,net};
+}
+
+function review(series) {
+  const flags=[];
+  const x=series.at(-1), prev=series.at(-2);
+  if (!prev || !x.n || !prev.n) return flags;
+  if (Math.abs(x.hidden/x.n-prev.hidden/prev.n)>=0.05-1e-12) flags.push('Suppression changed by at least 5 percentage points.');
+  if (x.paid===null || prev.paid===null || prev.paid<=0) return flags;
+  if (Math.abs(x.paid-prev.paid)>=prev.paid*0.15) flags.push('Published payments moved at least 15%.');
+  const prior=series.slice(0,-1).map(s=>s.paid);
+  if (prior.length>=4 && prior.every(v=>v!==null)) {
+    const median=a=>{const z=[...a].sort((a,b)=>a-b);return (z[Math.floor((z.length-1)/2)]+z[Math.floor(z.length/2)])/2};
+    const center=median(prior),mad=median(prior.map(v=>Math.abs(v-center)));
+    if (mad>0 && Math.abs(x.paid-center)>3*1.4826*mad) flags.push('Outside the historical range based on median absolute deviation. Check reporting changes.');
+  }
+  return flags;
+}
 function draw(){
   const state=el('state').value, mode=el('mode').value, period=el('period').value;
   const base=rows.filter(r=>!mode||r[2]===mode);
@@ -50,11 +107,31 @@ function draw(){
   set('focus',(state||'All reporting states')+' · '+period);
   const delta=last?.paid>0&&x.paid!==null?100*(x.paid/last.paid-1):null;
   set('note',delta===null?'No comparable prior quarter.':(delta>=0?'+':'')+delta.toFixed(1)+'% vs '+periods[index-1]+' ('+money(last.paid)+').');
-  set('alert',Math.abs(delta)>=15?'Review flag: reimbursement moved at least 15%. Check coverage and prescription volume before drawing conclusions.':'');
+  const history=series.slice(0,index+1);
+  set('alert',review(history).join(' '));
+  const bridge=explain(last,x);
+  set('driverHeading',(state||'All reporting states')+' · '+period+(index?' vs '+periods[index-1]:''));
+  el('drivers').replaceChildren();
+  if(bridge){
+    for(const [title,value] of [['Prescription volume',bridge.volume],['Payment per Rx & mix',bridge.rate],['Net change',bridge.net]]){
+      const cell=document.createElement('div'),amount=document.createElement('strong');
+      amount.textContent=(value>0?'+':'')+money(value);
+      cell.append(title,amount);el('drivers').append(cell);
+    }
+  }
+  set('method',bridge?'Volume uses the prior quarter’s average reimbursement. The balance includes changes in payment per prescription and product mix. Components may differ by rounding.':'Two consecutive published quarters with positive prescription counts are required.');
   set('coverage',x.n?fmt(x.hidden)+' of '+fmt(x.n)+' source rows suppressed ('+(100*x.hidden/x.n).toFixed(1)+'%).':'No records for this selection.');
-  const errors=[];
-  for(let i=1;i<=index;i++)if(series[i].paid!==null&&series[i-1].paid!==null)errors.push(Math.abs(series[i].paid-series[i-1].paid));
-  set('forecast',x.paid!==null&&errors.length>=3?'Baseline '+money(x.paid)+' · Mean absolute error '+money(errors.reduce((a,b)=>a+b,0)/errors.length)+' over '+errors.length+' prior comparisons.':'Insufficient history. At least three consecutive-quarter comparisons required.');
+  const scores=compare(history.map(s=>s.paid));
+  el('models').replaceChildren();
+  el('modelTable').hidden=!scores.length;
+  set('forecast',scores.length?'Lowest average error across '+scores[0].tests+' historical comparisons: '+scores[0].name+'.':'Select a period with five consecutive published quarters to compare methods.');
+  for(const score of scores){
+    const tr=document.createElement('tr');
+    for(const value of [score.name,money(score.next),money(score.mae)]){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    el('models').append(tr);
+  }
   set('caption','Top 10 drug packages · US · '+period);
   el('drugs').replaceChildren();
   for(const [ndc,name,rx,paid] of topDrugs[period]){
@@ -74,8 +151,9 @@ function draw(){
   for(const [s,v] of ranked){
     const btn=document.createElement('button'),bar=document.createElement('i');
     bar.style.width=96*v/ranked[0][1]+'%';btn.append(s,bar,money(v));btn.title=s+' · $'+fmt(v/100);
-    btn.onclick=()=>{el('state').value=s;draw()};el('bars').append(btn);
+    btn.setAttribute('aria-pressed',String(s===state));btn.onclick=()=>{el('state').value=s;draw()};el('bars').append(btn);
   }
 }
+el('reset').onclick=()=>{el('state').value='';draw()};
 document.querySelector('form').onchange=draw;draw();
 </script></html>

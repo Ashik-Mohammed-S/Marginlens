@@ -10,12 +10,20 @@ function check(ok){if(!ok)throw Error('Dashboard check failed')}
 check(el('cards').textContent.includes('160,959,119'));
 check(el('drugs').children.length===10);
 check(el('trend').children.length===6);
+check(el('models').children.length===3);
+check(el('forecast').textContent.includes('Exponential smoothing'));
+check(el('drivers').children.length===3);
+check(el('drivers').textContent.includes('1.9'));
 el('trend').children[0].click();
 check(el('cards').textContent.includes('183,082,902'));
+check(el('modelTable').hidden);
+check(el('drivers').children.length===0);
 el('bars').children[0].click();
 check(el('state').value.length===2);
 el('mode').value='FFSU';el('mode').dispatchEvent(new Event('change'));
 check(el('coverage').textContent.length>0);
+el('reset').click();
+check(el('state').value==='');
 check(document.documentElement.scrollWidth<=innerWidth+1);
 document.title='PULSE_OK';
 </script>
