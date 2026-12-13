@@ -1,0 +1,65 @@
+{
+  "refreshed_at": "2026-11-02T07:43:27.692036+00:00",
+  "source": "CMS Medicaid State Drug Utilization Data; HHS-Official mirror",
+  "license": "ODbL (mirror dataset cards)",
+  "raw_rows": 12742224,
+  "state_rows": 11960653,
+  "excluded_national_rows": 781487,
+  "quarantined_rows": 84,
+  "sources": [
+    {
+      "year": 2007,
+      "url": "https://huggingface.co/datasets/HHS-Official/state-drug-utilization-data-2007",
+      "revision": null,
+      "sha256": "74312c65f7f905239f1c86f09b353b0d38a0bb35895f1595a3fce0bb62d6f664",
+      "bytes": 209201340,
+      "accepted_rows": 2140931,
+      "quarters": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "year": 2010,
+      "url": "https://huggingface.co/datasets/HHS-Official/state-drug-utilization-data-2010",
+      "revision": null,
+      "sha256": "319c589735c9e6b31ef51d36b47ef2ed09d6e526d64a8b1e21abace24366d79a",
+      "bytes": 309940466,
+      "accepted_rows": 3180495,
+      "quarters": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "year": 2018,
+      "url": "https://huggingface.co/datasets/HHS-Official/state-drug-utilization-data-2018",
+      "revision": null,
+      "sha256": "abf2f0d42137f5e9f331ad6ca60b27d0b2a8ea8374274b826237044ee128421f",
+      "bytes": 468176428,
+      "accepted_rows": 4870271,
+      "quarters": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "year": 2024,
+      "url": "https://huggingface.co/datasets/HHS-Official/state-drug-utilization-data-2024",
+      "revision": null,
+      "sha256": "b5c2d3d3ef4f45d6d0936322c5be6ac664523d6e73cbdfb48d538eebf962ba25",
+      "bytes": 241754698,
+      "accepted_rows": 2550443,
+      "quarters": [
+        1,
+        2
+      ]
+    }
+  ]
+}
