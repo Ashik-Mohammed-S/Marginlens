@@ -49,7 +49,7 @@ def build():
             link.append(names.get(link[0],link[0]))
         item = dict(sku=sku,name=names.get(sku,sku),units=weekly[sku],**result)
         products.append(item)
-        print('PUBLIC_SKU',json.dumps(item))
+
     return dict(**summary,items=products)
 
 
