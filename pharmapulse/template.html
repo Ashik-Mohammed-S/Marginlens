@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PharmaPulse • Medicaid reimbursement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f6;color:#102e42;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}header{background:#09293c;color:white}main,header div{max-width:1120px;margin:auto;padding:28px 4%}header b{color:#61e1c6;letter-spacing:1px}h1{font-size:clamp(26px,4vw,42px);margin:22px 0 4px;line-height:1.2}header p{color:#bcdae5;margin:8px 0}section,article{background:white;padding:22px;border:1px solid #dbe5e9;border-radius:12px}form,#cards,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}select{font:inherit;color:inherit;display:block;width:100%;padding:10px;border:1px solid #adc4cc;border-radius:7px;background:white}label,small{font-size:14px;color:#476571}strong{display:block;font-size:clamp(23px,3vw,32px)}.split{grid-template-columns:1.7fr 1fr}h2{font-size:18px;margin:0 0 14px}button{display:grid;grid-template-columns:32px auto 84px;align-items:center;width:100%;background:white;color:inherit;border:0;cursor:pointer;font:inherit;font-size:14px;padding:7px 0;text-align:right}button:hover{background:#eaf7f5}i{display:block;background:#138378;height:13px;border-radius:0 4px 4px 0;margin-left:8px}article{background:#dff3ef}a{color:#006963}footer{font-size:13px;color:#436070}#note{font-weight:600} @media(max-width:720px){.split,#cards,form{grid-template-columns:1fr}section{padding:15px}}
+</style>
+<header><div><b>PharmaPulse &nbsp; / &nbsp; MEDICAID</b><h1>Where did reimbursements change?</h1><p>US state drug utilization · January–June 2024 · Historical snapshot</p></div></header>
+<main><form><label>Period<select id="period"><option value="12">First half 2024</option><option value="1">Q1 · Jan–Mar</option><option value="2">Q2 · Apr–Jun</option></select></label>
+<label>Delivery system<select id="mode"><option value="">All systems</option><option value="FFSU">Fee for service</option><option value="MCOU">Managed care</option></select></label>
+<label>State<select id="state"><option value="">All reporting states</option></select></label></form>
+<div id="cards" aria-live="polite"></div>
+<div class="split"><section><h2>Published reimbursements by state</h2><small>Top 10 for the period and system. Select a bar to inspect a state.</small><div id="bars"></div></section>
+<article><h2>Quarterly comparison</h2><p id="note"></p><p id="change"></p><hr><h2>Coverage</h2><p id="coverage"></p><small>Suppression applies to source rows. It does not tell us what share of spending is missing. Quarterly coverage may vary.</small></article></div>
+<footer>Source: CMS State Drug Utilization Data via <a href="https://huggingface.co/datasets/HHS-Official/state-drug-utilization-data-2024">HHS-Official</a> · MarginLens extract, 2 Nov 2026 · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. National totals excluded. Published payments include dispensing fees and precede manufacturer rebates. They do not measure profit or savings.</footer></main>
+<script>
+const rows=DATA_HERE;
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const money=n=>n===null?'Unavailable':(n/100).toLocaleString('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+function summarize(group){
+  const sum=i=>group.reduce((a,r)=>a+r[i],0);
+  const n=sum(3), hidden=sum(4), visible=n>hidden;
+  return {n,hidden,rx:visible?sum(5):null,paid:visible?sum(6):null};
+}
+const states=[...new Set(rows.map(r=>r[1]))].sort();
+for(const s of states)el('state').add(new Option(s,s));
+function draw(){
+  const state=el('state').value, mode=el('mode').value, period=el('period').value;
+  const base=rows.filter(r=>!mode||r[2]===mode);
+  const scoped=base.filter(r=>!state||r[1]===state);
+  const x=summarize(scoped.filter(r=>period.includes(r[0])));
+  el('cards').replaceChildren();
+  for(const [label,value] of [['Published reimbursement',money(x.paid)],['Published prescriptions',x.rx===null?'Unavailable':fmt(x.rx)],['Per published prescription',x.rx?'$'+(x.paid/100/x.rx).toFixed(2):'Unavailable']]){
+    const card=document.createElement('section'),title=document.createElement('small'),num=document.createElement('strong');
+    title.textContent=label;num.textContent=value;card.append(title,num);el('cards').append(card);
+  }
+  const [a,b]=['1','2'].map(q=>summarize(scoped.filter(r=>r[0]===q)));
+  el('note').textContent=(state||'All reporting states')+' · Q1 '+money(a.paid)+' → Q2 '+money(b.paid);
+  el('change').textContent=a.paid>0&&b.paid!==null?'Q2 vs Q1: '+((b.paid/a.paid-1)*100).toFixed(1)+'% in published reimbursements.':'Insufficient published data for comparison.';
+  el('coverage').textContent=x.n?fmt(x.hidden)+' of '+fmt(x.n)+' rows suppressed ('+(100*x.hidden/x.n).toFixed(1)+'%).':'No records for this selection.';
+  const ranked=states.map(s=>[s,summarize(base.filter(r=>period.includes(r[0])&&r[1]===s)).paid]).filter(r=>r[1]!==null).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  el('bars').replaceChildren();
+  for(const [s,v] of ranked){
+    const btn=document.createElement('button'),bar=document.createElement('i');
+    bar.style.width=96*v/ranked[0][1]+'%';btn.append(s,bar,money(v));btn.title=s+' · $'+fmt(v/100);
+    btn.onclick=()=>{el('state').value=s;draw()};el('bars').append(btn);
+  }
+}
+document.querySelector('form').onchange=draw;draw();
+</script></html>

@@ -21,3 +21,8 @@ site/.openai/
 dbt/.user.yml
 *.log
 site/dist/data.json
+
+/cms_stage/
+/annual/
+/delivery/
+/pharmapulse/dist/
