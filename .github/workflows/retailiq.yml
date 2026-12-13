@@ -1,0 +1,34 @@
+name: RetailIQ
+on:
+  push:
+    paths: ['retailiq/**', '.github/workflows/retailiq.yml']
+  pull_request:
+    paths: ['retailiq/**', '.github/workflows/retailiq.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s retailiq -v
+      - name: Reproduce reviewed aggregates
+        if: github.event_name != 'pull_request'
+        run: |
+          python retailiq/aggregate.py
+          python -c "import json,pathlib; read=lambda p:json.loads(pathlib.Path(p).read_text()); assert read('summary.json') == read('retailiq/summary.json')"
+      - run: python retailiq/build.py
+      - run: python retailiq/browser.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: retailiq-dashboard
+          path: retailiq/dist/
+          if-no-files-found: error
+          retention-days: 30
