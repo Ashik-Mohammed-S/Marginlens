@@ -81,3 +81,43 @@ test('read deflated Excel XML and detect corrupt CRC',async()=>{
   bytes.writeUInt32LE(0,bytes.indexOf(Buffer.from([80,75,1,2]))+16);
   await assert.rejects(zipReader(bytes)('xl/workbook.xml'),/integrity/);
 });
+
+const {resolveAsk,sqlFor}=require('./questions.js');
+const querySnapshot=require('./sqlite.cjs');
+const start=Date.UTC(2010,11,6);
+test('context follows scope and period, including reset',()=>{
+  let p=resolveAsk('What drove growth?',null,data,4);
+  p=resolveAsk('For SKU 22197',p,data,4);
+  p=resolveAsk('What about 8 weeks?',p,data,4);
+  assert.deepEqual(p,{key:'gains',period:8,sku:'22197'});
+  assert.deepEqual(resolveAsk('Best week?',p,data,8),{...p,key:'peak'});
+  assert.equal(resolveAsk('For all products',p,data,8).sku,null);
+  assert.equal(resolveAsk('For SKU unknown',p,data,8),null);
+  assert.equal(resolveAsk('For 8 weeks',p,[{units:Array(8)}],4),null);
+});
+test('only five bound read queries are accepted',()=>{
+  for(const q of ['DROP TABLE weekly_sales','select * from weekly_sales','What drove growth?; DELETE','For SKU 22197;','For SKU 22197 OR 1=1'])
+    assert.equal(resolveAsk(q,null,data,4),null);
+  const p={key:'gains',period:4,sku:'22197'};
+  for(const invalid of [{key:'constructor'},{period:'4'},{sku:"a'b"}])
+    assert.throws(()=>sqlFor({...p,...invalid},start,52));
+  assert.ok(!sqlFor(p,start,52).sql.includes(p.sku));
+});
+test('SQLite and dashboard agree across 40 intent, scope and period combinations',()=>{
+  for(const key of Object.keys(examples))for(const period of [4,8,13,26])for(const sku of [null,'22197']){
+    const result=querySnapshot(data,start,{key,sku,period});
+    const a=analyse(sku?data.filter(x=>x.sku===sku):data,period,key);
+    if(key==='peak'){
+      const peaks=a.weeks.slice(period).map((total,i)=>({week:new Date(start+(52-period+i)*604800000).toISOString().slice(0,10),total}));
+      assert.deepEqual(result.map(x=>({...x})),peaks.sort((x,y)=>y.total-x.total).slice(0,5));
+    }else if(key==='volume')assert.deepEqual({...result[0]},{current_units:a.now,previous_units:a.prior,delta:a.delta});
+    else assert.deepEqual(result.map(x=>[x.sku,x.current_units,x.previous_units,x.delta]),a.ranked.slice(0,5).map(x=>[x.sku,x.now,x.prior,x.delta]));
+  }
+});
+
+test('committed release matches the reproducible build in CI',()=>{
+  if(process.env.GITHUB_ACTIONS==='true'){
+    const {execFileSync}=require('node:child_process');
+    assert.deepEqual(fs.readFileSync('dist/index.html'),execFileSync('git',['show','HEAD:analystai/dist/index.html']));
+  }
+});

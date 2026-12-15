@@ -26,6 +26,17 @@ try{
       el('file').files=transfer.files;
       await el('file').onchange();
     };
+    const ask=q=>{el('q').value=q;el('ask').requestSubmit()};
+    ask('What about 8 weeks?');
+    check(el('total').textContent==='79,331 units' && el('period').value==='8','compare');
+    ask('For SKU 22197');
+    check(el('bindings').textContent.includes('22197') && el('statement').textContent.includes(':sku'),'SKU scope');
+    ask('Best week?');
+    check(el('statement').textContent.includes('GROUP BY week') && el('context').textContent.includes('22197'),'carry scope');
+    ask('DELETE FROM weekly_sales');
+    check(el('answer').hidden,'unsafe prompt');
+    ask('For all products');
+    check(!el('answer').hidden && !el('statement').textContent.includes(':sku'),'reset scope');
     el('period').value='26';
     await pickFile(new File([sampleRows.join('\\n')],'template.csv'));
     check(el('total').textContent==='100 units' && el('period').value==='4','CSV total');

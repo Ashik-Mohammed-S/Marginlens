@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KbsKIarKJpMUcJQmaUo7iAXZEHgwI2eUdXr35OtntL8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Retail intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:12px 0}article,details{border:1px solid #d8dfd7;border-radius:16px;background:white;padding:22px;min-width:0}.hero{background:#103c35;color:white}.hero small{color:#b8d6c8}.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.big{font-size:42px;letter-spacing:-2px;font-weight:650}.bars{display:flex;align-items:end;height:135px;gap:3px;border-bottom:1px solid #68847c;margin-top:12px}.bars i{flex:1;background:#648f85;border-radius:3px 3px 0 0}.bars .new{background:#b6ef9c}.legend{font-size:12px;margin-top:10px;gap:16px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#648f85;margin-right:5px}.legend span+span:before{background:#b6ef9c}.item{margin:16px 0;font-size:14px}.item b{white-space:nowrap}.track{margin-top:6px;background:#eef2ee;border-radius:5px}.track div{height:7px;border-radius:5px;background:#218568}.track .down{background:#bc573c}details{margin:14px 0;padding:16px 20px}summary{font-weight:600}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid #dde4dd}th:first-child,td:first-child{text-align:left}footer{margin-top:22px}#error{color:#963418}select{font-size:14px}a{color:inherit}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
+.import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
+pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
+</style></head><body><main>
+<header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
+<h1>Ask about unit sales</h1>
+<section class="import" aria-label="Data source">
+<div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
+<a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
+<small>Week (Monday) · SKU · Product · Units &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
+<small>Files stay in this tab. Use one sheet with values only.</small>
+<div role="alert" id="issue"></div></section>
+<div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
+<select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
+<form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
+<div class="choices" id="chips"></div>
+<p id="error" role="alert"></p>
+<section id="answer" aria-live="polite">
+<div id="context"></div><div class="grid">
+<article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
+<div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
+<div class="legend"><span id="before"></span><span id="after"></span></div></article>
+<article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
+</div>
+<small>Follow up on this result</small><div id="next" class="choices"></div>
+<details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
+<details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
+</section>
+<footer>Local question matching with TF-IDF · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
+Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+</main><script>'use strict';
+const examples = {
+  volume: ['how many units sold','total sales volume','compare unit sales','how did sales change','units sold','sales trend'],
+  leaders: ['top products by units','best selling items','which products sold most','highest unit sales','rank products by volume','top sellers'],
+  gains: ['which items gained most','biggest growth in units','what drove growth','largest increases','growth drivers','which products grew most','biggest gainers'],
+  losses: ['which products declined','largest drops','biggest decrease in units','what fell most','which items fell most','declining products','biggest losers','largest declines'],
+  peak: ['which week peaked','best week','when did sales peak','highest week','strongest week','peak weekly sales']
+};
+const words = s => [...new Set(s.toLowerCase().match(/[a-z]+/g) || [])];
+const docs = Object.entries(examples).flatMap(([key, phrases]) =>
+  phrases.map(phrase => ({key, tokens: words(phrase)})));
+const vocab = new Set(docs.flatMap(d => d.tokens));
+const weight = new Map([...vocab].map(w => [w,
+  1 + Math.log((docs.length+1)/(1+docs.filter(d=>d.tokens.includes(w)).length))]));
+const stop = new Set(words('show me please the for this these last in of by a an period window over are was were and to our us during current selected did is have has we from all'));
+function intent(question) {
+  if (typeof question !== 'string' || question.length > 180 || /[^a-z ?.,!'-]/i.test(question)) return null;
+  const tokens = words(question.toLowerCase().replace(/\bsell\b/g,'sold'));
+  if (tokens.includes('and')) return null;
+  if (tokens.some(w => !vocab.has(w) && !stop.has(w))) return null;
+  const q = tokens.filter(w=>vocab.has(w));
+  if (!q.some(w=>/^(units?|sales|volume|sold|products|items|sellers|week|weekly|growth|declines|drops|decrease|increases|gainers|losers|gained|fell|declined|peak)$/.test(w))) return null;
+  const norm = terms => Math.sqrt(terms.reduce((s,w)=>s+weight.get(w)**2,0));
+  const scores = new Map();
+  for (const {key,tokens:t} of docs) {
+    const dot = q.filter(w=>t.includes(w)).reduce((s,w)=>s+weight.get(w)**2,0);
+    scores.set(key, Math.max(scores.get(key)||0, dot/(norm(q)*norm(t))));
+  }
+  const [[best,score],[,runner]] = [...scores].sort((a,b)=>b[1]-a[1]);
+  if (score < .5 || score-runner < .065) return null;
+  if (q.includes('week') && best!=='peak') return null;
+  return best;
+}
+function validate(data) {
+  if (!Array.isArray(data) || !data.length || data.length>100 || new Set(data.map(x=>x.sku)).size!==data.length ||
+    !data.every(x=>typeof x.sku==='string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(x.sku) &&
+      typeof x.name==='string' && x.name.trim() && Array.isArray(x.units) &&
+      x.units.length===data[0].units.length && x.units.length>=8 && x.units.length<=52 && x.units.every(u=>Number.isSafeInteger(u)&&u>=0&&u<=1e8)))
+    throw Error('Invalid retail snapshot');
+}
+const sum = xs=>xs.reduce((a,b)=>a+b,0);
+function analyse(data,n,key) {
+  validate(data);
+  const count=data[0].units.length;
+  if (2*n>count || ![4,8,13,26].includes(n) || !Object.hasOwn(examples,key)) throw Error('Invalid scope');
+  const rows = data.map(({sku,name,units})=>{
+    const now=sum(units.slice(-n)), prior=sum(units.slice(-2*n,-n));
+    return {sku,name,now,prior,delta:now-prior};
+  });
+  const weeks=Array.from({length:2*n},(_,i)=>sum(data.map(d=>d.units[count-2*n+i])));
+  const now=sum(weeks.slice(n)), prior=sum(weeks.slice(0,n));
+  const highest=Math.max(...weeks.slice(n));
+  const peaks=weeks.flatMap((v,i)=>i>=n && v===highest?[count-2*n+i]:[]);
+  const ordered=rows.slice().sort((a,b)=>a.sku<b.sku?-1:a.sku>b.sku?1:0);
+  let ranked=ordered;
+  if(key==='gains') ranked=ordered.filter(r=>r.delta>0).sort((a,b)=>b.delta-a.delta);
+  else if(key==='losses') ranked=ordered.filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta);
+  else ranked.sort((a,b)=>b.now-a.now);
+  return {now,prior,delta:now-prior,pct:prior?100*(now-prior)/prior:null,weeks,peaks,highest,ranked,rows};
+}
+if(typeof module!=='undefined') module.exports={intent,analyse,validate,examples};
+
+const snapshot=[{"sku":"85123A","name":"White Hanging Heart T-Light Holder","units":[1045,1524,197,0,973,3329,661,541,586,517,365,401,380,454,464,365,582,374,474,2422,375,1144,873,783,1026,628,389,389,236,258,258,1195,719,780,441,466,296,772,394,440,658,705,402,165,679,231,444,1704,575,1322,898,726]},{"sku":"22423","name":"Regency Cakestand 3 Tier","units":[851,442,178,0,251,407,139,231,150,139,400,204,349,190,308,329,334,282,366,186,325,171,366,307,169,263,208,174,143,85,131,292,341,342,180,178,210,242,147,150,219,147,149,409,214,268,135,279,169,235,261,236]},{"sku":"85099B","name":"Jumbo Bag Red Retrospot","units":[852,427,180,0,1374,225,594,502,965,288,985,810,624,738,1546,1379,1103,975,616,549,385,380,1206,978,933,273,883,959,841,815,1364,431,733,540,1050,1373,1356,1518,717,556,743,1667,929,2709,947,1045,600,1063,2200,1602,753,1050]},{"sku":"47566","name":"Party Bunting","units":[165,29,24,0,145,85,69,171,232,292,189,157,255,205,606,325,376,460,542,648,276,984,756,754,839,434,663,507,598,276,901,354,935,520,431,330,402,471,207,300,334,158,209,183,106,211,78,102,135,218,455,105]},{"sku":"20725","name":"Lunch Bag Red Retrospot","units":[283,187,44,0,462,642,128,171,417,255,291,369,175,148,278,379,587,247,305,368,164,289,885,445,684,184,585,448,238,303,440,231,596,385,603,725,433,341,202,524,329,492,318,322,443,276,314,323,556,650,276,331]},{"sku":"84879","name":"Assorted Colour Bird Ornament","units":[789,638,40,0,480,442,139,344,937,160,588,328,213,642,968,391,585,753,815,612,264,594,1201,595,565,384,292,446,270,292,460,372,519,478,3800,1323,556,850,216,488,908,701,799,589,420,829,778,968,1748,1326,1037,953]},{"sku":"22720","name":"Set Of 3 Cake Tins Pantry Design","units":[0,194,60,0,412,249,188,237,150,125,282,136,167,169,299,122,88,37,7,9,2,3,8,3,0,3,142,421,141,126,170,99,104,125,126,108,288,69,70,114,100,910,79,134,158,186,102,185,112,110,73,160]},{"sku":"21212","name":"Pack Of 72 Retrospot Cake Cases","units":[1104,664,1363,0,324,619,1753,557,558,347,526,718,689,814,1303,527,785,669,600,1421,315,788,1647,599,360,229,619,856,181,123,1112,253,335,1083,445,335,1650,508,459,712,955,1028,359,477,499,507,521,1042,362,590,342,546]},{"sku":"22383","name":"Lunch Bag Suki Design","units":[190,146,110,0,140,289,100,237,251,61,259,202,130,80,116,221,443,230,224,156,123,301,491,245,353,293,302,184,187,312,541,178,420,300,310,543,388,330,270,210,270,274,153,175,182,99,210,228,219,163,291,136]},{"sku":"22457","name":"Natural Slate Heart Chalkboard","units":[243,184,67,0,257,208,102,224,149,92,123,138,98,196,167,272,195,125,278,127,123,90,95,400,84,181,108,85,84,66,114,144,252,259,112,140,128,134,148,168,94,166,135,221,190,192,133,139,251,161,195,234]},{"sku":"22386","name":"Jumbo Bag Pink Polkadot","units":[270,107,9,0,543,323,73,199,225,95,409,260,174,374,1083,586,675,125,119,155,282,154,401,179,560,410,478,243,611,456,454,315,307,403,382,551,586,619,248,657,478,809,665,1649,437,334,743,313,516,522,253,436]},{"sku":"21931","name":"Jumbo Storage Bag Suki","units":[229,174,62,0,226,391,80,259,147,240,512,174,173,117,268,410,359,243,182,70,129,181,463,196,271,144,230,113,244,437,351,186,287,231,393,307,415,356,312,276,331,288,260,454,263,140,372,245,507,189,212,258]},{"sku":"22197","name":"Popcorn Holder","units":[1012,981,252,0,807,344,261,351,107,239,1040,1312,370,779,583,237,1042,564,784,232,310,372,381,1300,4562,533,410,437,345,430,636,157,621,436,2178,1735,518,826,956,516,570,682,1675,835,884,1164,2775,1156,3900,3145,2955,3275]},{"sku":"22469","name":"Heart Of Wicker Small","units":[869,404,204,0,366,1574,405,555,368,206,239,454,220,708,8,0,68,12,0,30,0,0,0,783,1205,421,366,261,154,236,336,317,302,125,199,149,78,117,130,237,359,1055,226,255,100,336,383,1042,305,361,213,809]},{"sku":"20727","name":"Lunch Bag  Black Skull.","units":[154,88,25,0,168,191,187,178,103,77,116,180,168,185,114,176,447,82,147,87,144,282,369,243,127,208,180,241,405,171,448,235,306,316,369,416,275,417,187,277,302,422,235,332,347,150,134,108,266,389,351,285]},{"sku":"22411","name":"Jumbo Shopper Vintage Red Paisley","units":[282,244,57,0,108,168,106,136,114,113,182,198,134,135,244,345,301,53,155,235,162,169,525,404,338,85,188,144,231,289,198,93,315,118,410,239,363,312,155,284,335,552,489,213,250,91,156,91,627,290,356,340]},{"sku":"22960","name":"Jam Making Set With Jars","units":[172,249,40,0,74,192,213,195,112,91,342,114,295,205,251,205,130,88,288,79,45,89,102,256,48,73,122,133,86,83,66,88,264,419,75,93,294,46,89,114,216,275,187,149,262,66,124,300,148,163,186,350]},{"sku":"22961","name":"Jam Making Set Printed","units":[521,600,125,0,155,683,197,324,294,167,361,396,371,429,318,275,436,131,11,9,3,1,387,306,203,141,212,182,165,226,243,169,193,492,635,291,118,350,166,463,427,453,206,513,477,290,162,360,289,355,516,269]},{"sku":"82482","name":"Wooden Picture Frame White Finish","units":[118,262,19,0,101,100,64,116,179,93,128,69,86,101,249,175,198,113,221,64,55,135,267,291,214,211,163,99,70,178,67,143,370,306,234,187,86,274,390,110,188,208,143,154,130,292,129,512,190,181,142,216]},{"sku":"20728","name":"Lunch Bag Cars Blue","units":[93,218,23,0,149,245,96,140,204,69,129,114,79,161,94,353,427,216,186,141,112,240,321,276,169,208,302,127,324,378,590,211,510,248,411,414,238,343,190,238,248,263,235,167,143,238,275,101,162,195,396,146]}];
+'use strict';
+const WEEK=604800000;
+function ensure(ok,message='Invalid workbook. Save a single sheet of values as XLSX or CSV.') {
+  if(!ok) throw new Error(message);
+}
+function parseCSV(text){
+  const rows=[];
+  let field='',row=[],quoted=false,closed=false;
+  for(let i=0;i<=text.length;i++){
+    const c=i===text.length?'\n':text[i];
+    if(quoted){
+      if(c!=='"') field+=c;
+      else if(text[i+1]==='"'){field+='"';i++}
+      else {quoted=false;closed=true}
+    }else if(c===','||c==='\r'||c==='\n'){
+      row.push(field);field='';closed=false;
+      ensure(row.length<=4,'Use only the four template columns.');
+      if(c!==','){
+        if(row.length>1||row[0].trim()) rows.push(row);
+        row=[];
+        if(c==='\r'&&text[i+1]==='\n')i++;
+      }
+    }else{
+      ensure(!closed,'Unexpected text after a quoted field.');
+      if(c==='"'){ensure(!field,'Invalid CSV quote.');quoted=true}
+      else field+=c;
+    }
+    ensure(field.length<=256 && rows.length<=5201,'File exceeds the template limits.');
+  }
+  ensure(!quoted,'Unclosed CSV quote.');
+  return rows;
+}
+function weeklyData(rows,excel=false){
+  const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+  const keys=['week','sku','product','units'];
+  ensure(head.length===4 && keys.every(k=>head.includes(k)),'Use the headers Week, SKU, Product, Units.');
+  const records=new Map(), dates=new Set();
+  for(let i=1;i<rows.length;i++){
+    const msg='Data row '+(i+1)+' — ';
+    ensure(rows[i].length===4,msg+'expected four columns.');
+    let [week,sku,name,qty]=keys.map(k=>rows[i][head.indexOf(k)].trim());
+    if(excel && /^\d{1,5}$/.test(week))
+      week=new Date(Date.UTC(1899,11,30)+Number(week)*86400000).toISOString().slice(0,10);
+    const d=new Date(week+'T00:00:00Z');
+    ensure(/^(19[1-9]\d|20\d\d)-\d\d-\d\d$/.test(week) && Number.isFinite(+d)
+      && d.toISOString().slice(0,10)===week && d.getUTCDay()===1,msg+'use a Monday such as 2025-01-06.');
+    ensure(/^[a-zA-Z0-9_.-]{1,40}$/.test(sku),msg+'invalid SKU.');
+    ensure(name && name.length<=100 && !/[\x00-\x1f]/.test(name),msg+'check the product name.');
+    ensure(/^\d+$/.test(qty)&&Number(qty)<=1e8,msg+'units must be a non-negative integer up to 100 million.');
+    if(!records.has(sku)) records.set(sku,{sku,name,byWeek:new Map()});
+    const item=records.get(sku);
+    ensure(item.name===name,msg+'product name changed for the same SKU.');
+    ensure(!item.byWeek.has(+d),msg+'duplicate SKU and week.');
+    item.byWeek.set(+d,Number(qty));dates.add(+d);
+    ensure(records.size<=100 && dates.size<=52,'Use up to 100 SKUs and 52 weeks.');
+  }
+  const weeks=[...dates].sort((a,b)=>a-b);
+  ensure(weeks.length>=8 && weeks.every((t,i)=>t===weeks[0]+i*WEEK),'Include 8–52 consecutive Mondays.');
+  const items=Array.from(records.values(),({sku,name,byWeek})=>{
+    ensure(byWeek.size===weeks.length,'Every SKU needs every week. Enter 0 for confirmed zero sales.');
+    return {sku,name,units:weeks.map(t=>byWeek.get(t))};
+  });
+  return {items,start:weeks[0]};
+}
+const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+async function readSales(file){
+  ensure(file.size>0 && file.size<=2097152,'Choose a nonempty file up to 2 MiB.');
+  const excel=/\.xlsx$/i.test(file.name);
+  ensure(excel||/\.csv$/i.test(file.name),'Choose an .xlsx or .csv file.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  return weeklyData(excel?await sheetRows(bytes):parseCSV(decode(bytes)),excel);
+}
+if(typeof module!=='undefined')module.exports={parseCSV,weeklyData,readSales,zipReader};
+
+// Read only the named workbook parts in memory, never extract paths to disk.
+function zipReader(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+  const end=bytes.length-22, entries=new Map();
+  ensure(end>=0 && u32(end)===0x06054b50 && !u16(end+20) && !u32(end+4));
+  const count=u16(end+10);
+  let p=u32(end+16), total=0;
+  ensure(count<=128 && p+u32(end+12)===end);
+  for(let i=0;i<count;i++){
+    ensure(p+46<=end && u32(p)===0x02014b50 && !(u16(p+8)&1));
+    const length=u16(p+28),name=decode(bytes.subarray(p+46,p+46+length));
+    const size=u32(p+24),packed=u32(p+20),at=u32(p+42),method=u16(p+10);
+    total+=size;
+    ensure(size<=4000000 && total<=12000000,'Workbook expands beyond the size limit.');
+    ensure(!entries.has(name) && !/vbaproject|externallinks/i.test(name));
+    entries.set(name,{at,size,packed,method,crc:u32(p+16)});
+    p+=46+length+u16(p+30)+u16(p+32);
+  }
+  ensure(p===end);
+  return async name=>{
+    if(!entries.has(name))return null;
+    const {at,size,packed,method,crc}=entries.get(name);
+    ensure(at+30<=bytes.length && u32(at)===0x04034b50 && [0,8].includes(method) && method===u16(at+8));
+    const start=at+30+u16(at+26)+u16(at+28);
+    ensure(start+packed<=u32(end+16) && decode(bytes.subarray(at+30,at+30+u16(at+26)))===name);
+    const raw=bytes.subarray(start,start+packed);
+    let out=raw;
+    if(method===8){
+      out=new Uint8Array(size);
+      const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader=stream.getReader();
+      let offset=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(offset+value.length>size){await reader.cancel();ensure(false)}
+        out.set(value,offset);offset+=value.length;
+      }
+      ensure(offset===size);
+    }
+    ensure(out.length===size);
+    let checksum=-1;
+    for(const byte of out){
+      checksum^=byte;
+      for(let bit=0;bit<8;bit++)checksum=(checksum>>>1)^((checksum&1)?0xedb88320:0);
+    }
+    ensure((~checksum>>>0)===crc,'Workbook integrity check failed.');
+    return decode(out);
+  };
+}
+async function sheetRows(bytes){
+  const read=zipReader(bytes);
+  function xml(s){
+    ensure(s && !/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(s));
+    const doc=new DOMParser().parseFromString(s,'application/xml');
+    ensure(!doc.querySelector('parsererror'));
+    return doc;
+  }
+  const tags=(node,tag)=>Array.from(node.getElementsByTagNameNS('*',tag));
+  const book=xml(await read('xl/workbook.xml')), sheets=tags(book,'sheet');
+  ensure(sheets.length===1,'Import one worksheet at a time.');
+  ensure(!/^(1|true)$/i.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')),'Use the Excel 1900 date system.');
+  const id=Array.from(sheets[0].attributes).find(a=>a.localName==='id')?.value;
+  const rels=xml(await read('xl/_rels/workbook.xml.rels'));
+  const target=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===id)?.getAttribute('Target');
+  ensure(id && /^(\/xl\/)?worksheets\/sheet\d+\.xml$/.test(target));
+  const sheet=xml(await read(target.startsWith('/')?target.slice(1):'xl/'+target));
+  ensure(!tags(sheet,'f').length,'Replace formulas with values before importing.');
+  const strings=await read('xl/sharedStrings.xml');
+  const rich=x=>tags(x,'t').map(t=>t.textContent).join('');
+  const shared=strings?tags(xml(strings),'si').map(rich):[];
+  const rows=[];
+  for(const r of tags(sheet,'row')){
+    const row=['','','',''],seen=new Set();
+    for(const c of tags(r,'c')){
+      const type=c.getAttribute('t')||'n';
+      let v=type==='inlineStr'?rich(c):tags(c,'v')[0]?.textContent;
+      if(v===undefined)continue;
+      const ref=c.getAttribute('r');
+      ensure(/^[A-D]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through D.');
+      seen.add(ref[0]);
+      if(type==='s'){
+        ensure(/^\d+$/.test(v)&&Number(v)<shared.length);
+        v=shared[Number(v)];
+      }else if(type==='d')v=v.replace(/T00:00:00(?:\.0+)?Z?$/,'');
+      else ensure(['n','inlineStr','str'].includes(type));
+      row[ref.charCodeAt(0)-65]=v;
+    }
+    if(row.some(Boolean))rows.push(row);
+    ensure(rows.length<=5201);
+  }
+  return rows;
+}
+
+'use strict';
+// Questions can choose a known calculation and scope. No user SQL is accepted.
+const classify=typeof module==='undefined'?intent:require('./engine.js').intent;
+function resolveAsk(text,last,items,period){
+  if(typeof text!=='string'||text.length>180)return null;
+  let q=text.trim().replace(/[?!.]+$/,'').trim(), sku=last?.sku??null;
+  if(!q)return null;
+  const scope=q.match(/^(?:(.*?)\s+)??(?:for|only|what about|how about|show)\s+(?:sku\s+([a-zA-Z0-9_.-]{1,40})|(all products))$/i);
+  if(scope){
+    sku=scope[2]??null;
+    if(sku!==null && !items.some(x=>x.sku===sku))return null;
+    q=(scope[1]||'').trim();
+  }
+  const span=q.match(/^(?:(.*?)\s+)??(?:(?:what about|how about|for|over|in|same for)\s+)?(?:the )?(?:last )?(4|8|13|26) weeks$/i);
+  if(span){period=Number(span[2]);q=(span[1]||'').trim()}
+  if(![4,8,13,26].includes(period)||period*2>items[0].units.length)return null;
+  const key=q?classify(q.replace(/^(?:and |what about |how about )/i,'')):last?.key;
+  return key?{key,sku,period}:null;
+}
+function sqlFor(plan,start,count){
+  const {key,period:n,sku}=plan;
+  if(!['volume','leaders','gains','losses','peak'].includes(key)||
+      ![4,8,13,26].includes(n)||!Number.isInteger(count)||count<2*n||count>52||
+      !Number.isSafeInteger(start)||start%86400000!==0||new Date(start).getUTCDay()!==1||
+      !(sku===null || (typeof sku==='string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(sku))))
+    throw Error('Invalid query plan');
+  const iso=i=>new Date(start+i*604800000).toISOString().slice(0,10);
+  const first=iso(count-2*n),cut=iso(count-n),end=iso(count);
+  const where="WHERE week >= :first AND week < :end"+(sku===null?'':' AND sku = :sku');
+  const params={':first':key==='peak'?cut:first,':end':end};
+  if(sku!==null)params[':sku']=sku;
+  if(key==='peak')return {params,sql:[
+    'SELECT week, SUM(units) AS total','FROM weekly_sales',where,
+    'GROUP BY week','ORDER BY total DESC, week ASC','LIMIT 5'
+  ].join('\n')};
+  params[':cut']=cut;
+  const grouped=key!=='volume';
+  const lines=[
+    'WITH totals AS (',
+    '  SELECT '+(grouped?'sku, product,':''),
+    '    SUM(CASE WHEN week >= :cut THEN units ELSE 0 END) AS current_units,',
+    '    SUM(CASE WHEN week < :cut THEN units ELSE 0 END) AS previous_units',
+    '  FROM weekly_sales','  '+where
+  ];
+  if(grouped)lines.push('  GROUP BY sku, product');
+  lines.push(')','SELECT *, current_units - previous_units AS delta','FROM totals');
+  if(key==='gains')lines.push('WHERE current_units > previous_units');
+  if(key==='losses')lines.push('WHERE current_units < previous_units');
+  if(grouped)lines.push('ORDER BY '+(key==='leaders'?'current_units DESC':key==='gains'?'delta DESC':'delta ASC')+', sku ASC','LIMIT 5');
+  return {sql:lines.join('\n'),params};
+}
+if(typeof module!=='undefined')module.exports={resolveAsk,sqlFor};
+
+const el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('en-US');
+const signed=x=>(x>0?'+':'')+fmt(x);
+let active=snapshot, origin=Date.UTC(2010,11,6);
+const day=(week,offset=0)=>new Date(origin+week*WEEK+offset*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const range=(start,n)=>day(start)+' – '+day(start+n-1,6);
+const prompts={volume:'How many units sold?',leaders:'Top products by units',gains:'What drove growth?',losses:'Which products declined?',peak:'Best week?'};
+function add(parent,tag,text='',cls=''){
+  const node=document.createElement(tag);
+  node.textContent=text; if(cls) node.className=cls; parent.append(node); return node;
+}
+for (const [key,question] of Object.entries(prompts)) {
+  const btn=add(el('chips'),'button',question);
+  btn.dataset.key=key;
+  btn.onclick=()=>{el('q').value=question;render()};
+}
+let lastPlan=null;
+function render(){
+  const plan=resolveAsk(el('q').value,lastPlan,active,Number(el('period').value));
+  const key=plan?.key;
+  for(const b of el('chips').children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
+  el('answer').hidden=!key;
+  el('error').textContent=key?'':'I can compare units, rank products or find a peak week. Check the SKU and available weeks, or try a suggestion above.';
+  if(!key)return;
+  lastPlan=plan;
+  const n=plan.period;
+  el('period').value=String(n);
+  const selected=plan.sku===null?active:active.filter(x=>x.sku===plan.sku);
+  const count=selected[0].units.length, a=analyse(selected,n,key);
+  const query=sqlFor(plan,origin,count);
+  el('statement').textContent=query.sql;
+  el('bindings').textContent=Object.entries(query.params).map(([k,v])=>k+' = '+v).join('   ·   ');
+  el('context').textContent=(plan.sku===null?'All products':selected[0].name+' · SKU '+plan.sku)+' · '+n+' weeks';
+  el('next').replaceChildren();
+  const follow=(label,question)=>{
+    const b=add(el('next'),'button',label);
+    b.onclick=()=>{el('q').value=question;render()};
+  };
+  if(plan.sku!==null)follow('All products','For all products');
+  else if(a.ranked.length && key!=='peak')follow('Explore SKU '+a.ranked[0].sku,'For SKU '+a.ranked[0].sku);
+  const other=[8,13,26,4].find(x=>x!==n&&2*x<=count);
+  if(other)follow('Compare '+other+' weeks','What about '+other+' weeks?');
+  if(key!=='peak')follow('Find peak week','Best week?');
+  const t=(id,value)=>{el(id).textContent=value};
+  t('dates',range(count-n,n));
+  t('total',fmt(a.now)+' units');
+  t('comparison',signed(a.delta)+' units '+(a.pct===null?'':'('+signed(Number(a.pct.toFixed(1)))+'%)')+' vs '+fmt(a.prior)+' previously');
+  t('before',range(count-2*n,n));t('after',range(count-n,n));
+  el('bars').replaceChildren();
+  const max=Math.max(1,...a.weeks);
+  const weekly=a.weeks.map((v,i)=>{
+    const label=day(count-2*n+i);
+    const bar=add(el('bars'),'i','',i<n?'':'new');
+    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+    return [label,v];
+  });
+  const change=key==='gains'||key==='losses';
+  const peak=key==='peak';
+  const rows=peak?weekly.slice(n).sort((x,y)=>y[1]-x[1]):a.ranked.map(r=>[r.name,change?r.delta:r.now]);
+  t('intent',({peak:'Weekly peak',volume:'Unit sales',leaders:'Top sellers',gains:'Largest unit gains',losses:'Largest unit declines'})[key]);
+  const first=rows[0];
+  t('headline',peak?'Peak of '+fmt(a.highest)+' units':key==='volume'?'Sales '+(a.delta>0?'rose':a.delta<0?'fell':'held steady'):first?first[0]:'No matching products');
+  t('detail',peak?'Week starting '+a.peaks.map(i=>day(i)).join(', ')+'. Ranked by weekly units.':change?
+    rows.length+' of '+selected.length+(selected.length===1?' product ':' products ')+(key==='gains'?'gained':'lost')+' units versus the previous '+n+' weeks. Ranked by absolute change.':
+    'Top '+Math.min(rows.length,5)+' by volume sold '+fmt(sum(rows.slice(0,5).map(x=>x[1])))+' units in the selected period.');
+  el('list').replaceChildren();
+  for(const [label,value] of rows.slice(0,5)){
+    const item=add(el('list'),'div','','item'),line=add(item,'div','','line');
+    add(line,'span',label);add(line,'b',change?signed(value):fmt(value));
+    add(add(item,'div','','track'),'div','',value<0?'down':'').style.width=(100*Math.abs(value)/Math.max(1,Math.abs(first[1])))+'%';
+  }
+  t('method',(plan.sku!==null?'Filtered to SKU '+plan.sku+'. ':active===snapshot?'Selected by basket frequency in the first 36 weeks. ':'All SKUs from your file. ')+'Change = current units minus previous units. Percentage change uses previous units as the denominator. The chart shows weekly totals for the selected data.');
+  el('evidence').replaceChildren();
+  function table(labels,values){
+    const tab=add(el('evidence'),'table'),head=add(tab,'tr');
+    labels.forEach(s=>add(head,'th',s));
+    for(const row of values){
+      const tr=add(tab,'tr');row.forEach(x=>add(tr,'td',typeof x==='number'?fmt(x):x));
+    }
+  }
+  table(['Product / SKU','Previous','Current','Change'],a.rows.map(r=>[r.name+' · '+r.sku,r.prior,r.now,r.delta]));
+  table(['Week starting','Units'],weekly);
+}
+el('ask').onsubmit=e=>{e.preventDefault();render()};
+el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
+render();
+
+const demoLabel=el('source').textContent;
+function activate(items,start,label){
+  validate(items);
+  active=items;origin=start;lastPlan=null;
+  el('source').textContent=label;
+  el('reset').hidden=items===snapshot;
+  const count=items[0].units.length;
+  for(const option of el('period').options)option.disabled=Number(option.value)*2>count;
+  if(Number(el('period').value)*2>count)el('period').value='4';
+  el('issue').textContent='';
+  el('q').value=prompts.gains;
+  render();
+}
+el('pick').onclick=()=>el('file').click();
+el('reset').onclick=()=>activate(snapshot,Date.UTC(2010,11,6),demoLabel);
+async function importFile(file){
+  el('pick').disabled=el('reset').disabled=true;
+  el('issue').textContent='Checking file…';
+  try{
+    const {items,start}=await readSales(file);
+    const count=items[0].units.length;
+    activate(items,start,file.name+' · '+items.length+' SKUs · '+count+' weeks · '+rangeFrom(start,count));
+  }catch(error){
+    el('issue').textContent='Import failed. '+error.message+' Previous data retained.';
+  }finally{
+    el('file').value='';
+    el('pick').disabled=el('reset').disabled=false;
+  }
+}
+function rangeFrom(start,count){
+  const date=t=>new Date(t).toISOString().slice(0,10);
+  return date(start)+' to '+date(start+count*WEEK-86400000);
+}
+el('file').onchange=()=>{if(el('file').files.length)return importFile(el('file').files[0])};
+const sampleRows=['Week,SKU,Product,Units'];
+for(let w=0;w<8;w++){
+  const date=new Date(Date.UTC(2025,0,6)+w*WEEK).toISOString().slice(0,10);
+  sampleRows.push(date+',A1,Notebook,'+(10+w),date+',B2,Pen,'+(15-w));
+}
+el('sample').href=URL.createObjectURL(new Blob([sampleRows.join('\r\n')],{type:'text/csv'}));
+</script></body></html>

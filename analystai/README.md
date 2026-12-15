@@ -4,7 +4,17 @@ Ask a question, inspect the ranking, and reconcile the result with weekly and SK
 
 ## Run
 
-From this directory with Node 22 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location. GitHub Actions packages the tested HTML as an artifact.
+The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then publishes the HTML as a workflow artifact.
+
+To rebuild from this directory with Node 24 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location. GitHub Actions packages the tested HTML as an artifact.
+
+## Follow-up questions and SQL
+
+Ask “What drove growth?” then “What about 8 weeks?” then “For SKU 22197”. Ask “Best week?” to retain that product or “For all products” to reset scope. Changing datasets clears context. Scope is visible above the result. Invalid prompts leave the last valid scope in place.
+
+**View read-only SQL** shows a parameterized SQLite statement and bindings for the current question. The table is weekly_sales(week TEXT, sku TEXT, product TEXT, units INTEGER) with ISO Monday dates. The UI computes the equivalent result in memory with no database connection. The optional Node runner executes the exact generated statement against the demo in an isolated SQLite database with query_only enabled after loading values.
+
+Run `node sqlite.cjs "Best week for the last 8 weeks"` or `node sqlite.cjs "Top products by units"`. Arbitrary SQL input is unsupported. The test suite compares SQL results to browser calculations across five question types, four windows and two SKU scopes. The demo and source are public. Imported files and question history are not sent to GitHub.
 
 ## Bring your own weekly sales
 
@@ -25,7 +35,7 @@ Choose the last four weeks and ask “What drove growth?” Across the selected 
 
 ## Boundaries
 
-A small TF-IDF cosine matcher routes English prompts to five calculations (volume, leaders, unit gains, unit losses and peak week). Unknown vocabulary, weak matches and close ties trigger clarification. Matching can still misinterpret phrasing. Check the displayed interpretation and evidence. Select 4, 8, 13 or 26 weeks using the control. Demo comparisons end on 4 Dec 2011. Imports end on the Sunday of the final supplied week. No generative model, free-form SQL, revenue, forecasts or causal inference. Rankings show up to five results with source order breaking ties. Peak dates include ties.
+A small TF-IDF cosine matcher routes English prompts to five calculations (volume, leaders, unit gains, unit losses and peak week). Unknown vocabulary, weak matches and close ties trigger clarification. Matching can still misinterpret phrasing. Check the displayed interpretation and evidence. Select 4, 8, 13 or 26 weeks using the control. Demo comparisons end on 4 Dec 2011. Imports end on the Sunday of the final supplied week. No generative model, free-form SQL, revenue, forecasts or causal inference. Rankings show up to five results with SKU order breaking product ties and chronological order breaking week ties. Peak dates include ties.
 
 ## Data and reproducibility
 

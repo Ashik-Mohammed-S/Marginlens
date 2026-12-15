@@ -8,8 +8,9 @@
 .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:12px 0}article,details{border:1px solid #d8dfd7;border-radius:16px;background:white;padding:22px;min-width:0}.hero{background:#103c35;color:white}.hero small{color:#b8d6c8}.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.big{font-size:42px;letter-spacing:-2px;font-weight:650}.bars{display:flex;align-items:end;height:135px;gap:3px;border-bottom:1px solid #68847c;margin-top:12px}.bars i{flex:1;background:#648f85;border-radius:3px 3px 0 0}.bars .new{background:#b6ef9c}.legend{font-size:12px;margin-top:10px;gap:16px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#648f85;margin-right:5px}.legend span+span:before{background:#b6ef9c}.item{margin:16px 0;font-size:14px}.item b{white-space:nowrap}.track{margin-top:6px;background:#eef2ee;border-radius:5px}.track div{height:7px;border-radius:5px;background:#218568}.track .down{background:#bc573c}details{margin:14px 0;padding:16px 20px}summary{font-weight:600}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid #dde4dd}th:first-child,td:first-child{text-align:left}footer{margin-top:22px}#error{color:#963418}select{font-size:14px}a{color:inherit}
 @media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
 .import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
+pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
 </style></head><body><main>
-<header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Offline</small></header>
+<header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
 <h1>Ask about unit sales</h1>
 <section class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
@@ -23,12 +24,14 @@
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
 <section id="answer" aria-live="polite">
-<div class="grid">
+<div id="context"></div><div class="grid">
 <article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
 <div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
 <div class="legend"><span id="before"></span><span id="after"></span></div></article>
 <article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
 </div>
+<small>Follow up on this result</small><div id="next" class="choices"></div>
+<details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
 <footer>Local question matching with TF-IDF · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>

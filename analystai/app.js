@@ -14,13 +14,33 @@ for (const [key,question] of Object.entries(prompts)) {
   btn.dataset.key=key;
   btn.onclick=()=>{el('q').value=question;render()};
 }
+let lastPlan=null;
 function render(){
-  const key=intent(el('q').value), n=Number(el('period').value);
+  const plan=resolveAsk(el('q').value,lastPlan,active,Number(el('period').value));
+  const key=plan?.key;
   for(const b of el('chips').children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
   el('answer').hidden=!key;
-  el('error').textContent=key?'':'I can compare units, rank products or find a peak week. Try a suggestion above and choose the time window separately.';
+  el('error').textContent=key?'':'I can compare units, rank products or find a peak week. Check the SKU and available weeks, or try a suggestion above.';
   if(!key)return;
-  const count=active[0].units.length, a=analyse(active,n,key);
+  lastPlan=plan;
+  const n=plan.period;
+  el('period').value=String(n);
+  const selected=plan.sku===null?active:active.filter(x=>x.sku===plan.sku);
+  const count=selected[0].units.length, a=analyse(selected,n,key);
+  const query=sqlFor(plan,origin,count);
+  el('statement').textContent=query.sql;
+  el('bindings').textContent=Object.entries(query.params).map(([k,v])=>k+' = '+v).join('   ·   ');
+  el('context').textContent=(plan.sku===null?'All products':selected[0].name+' · SKU '+plan.sku)+' · '+n+' weeks';
+  el('next').replaceChildren();
+  const follow=(label,question)=>{
+    const b=add(el('next'),'button',label);
+    b.onclick=()=>{el('q').value=question;render()};
+  };
+  if(plan.sku!==null)follow('All products','For all products');
+  else if(a.ranked.length && key!=='peak')follow('Explore SKU '+a.ranked[0].sku,'For SKU '+a.ranked[0].sku);
+  const other=[8,13,26,4].find(x=>x!==n&&2*x<=count);
+  if(other)follow('Compare '+other+' weeks','What about '+other+' weeks?');
+  if(key!=='peak')follow('Find peak week','Best week?');
   const t=(id,value)=>{el(id).textContent=value};
   t('dates',range(count-n,n));
   t('total',fmt(a.now)+' units');
@@ -41,7 +61,7 @@ function render(){
   const first=rows[0];
   t('headline',peak?'Peak of '+fmt(a.highest)+' units':key==='volume'?'Sales '+(a.delta>0?'rose':a.delta<0?'fell':'held steady'):first?first[0]:'No matching products');
   t('detail',peak?'Week starting '+a.peaks.map(i=>day(i)).join(', ')+'. Ranked by weekly units.':change?
-    rows.length+' of '+active.length+' products '+(key==='gains'?'gained':'lost')+' units versus the previous '+n+' weeks. Ranked by absolute change.':
+    rows.length+' of '+selected.length+(selected.length===1?' product ':' products ')+(key==='gains'?'gained':'lost')+' units versus the previous '+n+' weeks. Ranked by absolute change.':
     'Top '+Math.min(rows.length,5)+' by volume sold '+fmt(sum(rows.slice(0,5).map(x=>x[1])))+' units in the selected period.');
   el('list').replaceChildren();
   for(const [label,value] of rows.slice(0,5)){
@@ -49,7 +69,7 @@ function render(){
     add(line,'span',label);add(line,'b',change?signed(value):fmt(value));
     add(add(item,'div','','track'),'div','',value<0?'down':'').style.width=(100*Math.abs(value)/Math.max(1,Math.abs(first[1])))+'%';
   }
-  t('method',(active===snapshot?'Selected by basket frequency in the first 36 weeks. ':'All SKUs from your file. ')+'Change = current units minus previous units. Percentage change uses previous units as the denominator. The chart shows weekly totals for the selected data.');
+  t('method',(plan.sku!==null?'Filtered to SKU '+plan.sku+'. ':active===snapshot?'Selected by basket frequency in the first 36 weeks. ':'All SKUs from your file. ')+'Change = current units minus previous units. Percentage change uses previous units as the denominator. The chart shows weekly totals for the selected data.');
   el('evidence').replaceChildren();
   function table(labels,values){
     const tab=add(el('evidence'),'table'),head=add(tab,'tr');
@@ -62,13 +82,13 @@ function render(){
   table(['Week starting','Units'],weekly);
 }
 el('ask').onsubmit=e=>{e.preventDefault();render()};
-el('period').onchange=render;
+el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
 render();
 
 const demoLabel=el('source').textContent;
 function activate(items,start,label){
   validate(items);
-  active=items;origin=start;
+  active=items;origin=start;lastPlan=null;
   el('source').textContent=label;
   el('reset').hidden=items===snapshot;
   const count=items[0].units.length;

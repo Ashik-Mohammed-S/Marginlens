@@ -51,9 +51,10 @@ function analyse(data,n,key) {
   const now=sum(weeks.slice(n)), prior=sum(weeks.slice(0,n));
   const highest=Math.max(...weeks.slice(n));
   const peaks=weeks.flatMap((v,i)=>i>=n && v===highest?[count-2*n+i]:[]);
-  let ranked=rows.slice();
-  if(key==='gains') ranked=rows.filter(r=>r.delta>0).sort((a,b)=>b.delta-a.delta);
-  else if(key==='losses') ranked=rows.filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta);
+  const ordered=rows.slice().sort((a,b)=>a.sku<b.sku?-1:a.sku>b.sku?1:0);
+  let ranked=ordered;
+  if(key==='gains') ranked=ordered.filter(r=>r.delta>0).sort((a,b)=>b.delta-a.delta);
+  else if(key==='losses') ranked=ordered.filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta);
   else ranked.sort((a,b)=>b.now-a.now);
   return {now,prior,delta:now-prior,pct:prior?100*(now-prior)/prior:null,weeks,peaks,highest,ranked,rows};
 }
