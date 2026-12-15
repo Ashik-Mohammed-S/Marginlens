@@ -2,6 +2,16 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Excel dashboard
+
+[Download AnalystAI.xlsx](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx) or [browse the workbook](AnalystAI.xlsx). The Excel file opens independently of the web app. It contains the public demo data only.
+
+![Excel dashboard with sales trend and unit changes](Dashboard.png)
+
+Select 4, 8, 13 or 26 weeks in Dashboard C5. The two equal periods end on 4 December 2011. The comparison chart and the top and bottom three changes follow the selection. The trend chart always shows the final 13 weeks. Products shows the complete ranking. Sales contains the editable 52 × 20 matrix. Use the existing SKU order and enter whole nonnegative unit counts. An upload in the web app does not modify this file.
+
+Run `python3 check_excel.py` from this folder to check the saved release against data.json using the Python standard library. The optional dashboard.mjs authoring script needs a runtime with @oai/artifact-tool. Run `node dashboard.mjs` then `python3 finish_excel.py outputs/analystai/AnalystAI.xlsx` to generate a fresh copy and populate chart caches. No authoring libraries are required to use the workbook.
+
 ## Run
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then publishes the HTML as a workflow artifact.
