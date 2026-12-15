@@ -3,6 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {execFileSync}=require('node:child_process');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'analystai-'));
 const exe=process.env.CHROME_BIN || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome');
+async function verify(){
 try{
   const file=path.join(dir,'app.html');
   fs.copyFileSync('dist/index.html',file);
@@ -38,12 +39,49 @@ try{
     check(el('issue').textContent.includes('formulas') && el('total').textContent==='26 units','formula');
     el('reset').click();
     check(el('total').textContent==='46,426 units' && el('reset').hidden,'demo');
-    document.body.textContent='IMPORT_PASS';
-  })().catch(e=>document.body.textContent='IMPORT_FAIL '+e.message);
+    return 'IMPORT_PASS';
+  })().catch(e=>'IMPORT_FAIL '+e.message).then(message=>fetch('/result',{method:'POST',body:message}));
   `;
   const digest=require('node:crypto').createHash('sha256').update(js).digest('base64');
-  fs.writeFileSync(file,page.replace(original,()=>js).replace(/sha256-[^']+/,()=> 'sha256-'+digest));
-  const result=execFileSync(exe,['--headless','--disable-gpu','--no-first-run','--user-data-dir='+dir,'--virtual-time-budget=8000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','pipe']});
-  if(!result.includes('<body>IMPORT_PASS</body>'))throw Error(result.match(/<body>IMPORT_FAIL[^<]*/)?.[0]||'Import did not finish');
+  // Only the temporary instrumented page may report to this loopback test server.
+  const instrumented=page.replace(original,()=>js).replace(/sha256-[^']+/,()=> 'sha256-'+digest)
+    .replace("default-src 'none';","default-src 'none'; connect-src 'self';");
+  await new Promise((resolve,reject)=>{
+    let chrome,finished=false;
+    const server=require('node:http').createServer((req,res)=>{
+      if(req.url==='/'&&req.method==='GET'){
+        res.setHeader('Content-Type','text/html; charset=utf-8');
+        return res.end(instrumented);
+      }
+      if(req.url==='/result'&&req.method==='POST'){
+        let result='';
+        req.on('data',b=>{if(result.length<1000)result+=b});
+        req.on('end',()=>{
+          res.end('ok');
+          finish(result==='IMPORT_PASS'?null:Error(result));
+        });
+        return;
+      }
+      res.writeHead(404).end();
+    });
+    const timeout=setTimeout(()=>finish(Error('No completion signal from Chrome')),30000);
+    function finish(error){
+      if(finished)return;
+      finished=true;clearTimeout(timeout);server.close();server.closeAllConnections();
+      const done=()=>error?reject(error):resolve();
+      if(chrome?.pid && chrome.exitCode===null && !chrome.signalCode){
+        chrome.once('exit',done);chrome.kill();
+      }else done();
+    }
+    server.on('error',finish);
+    server.listen(0,'127.0.0.1',()=>{
+      chrome=require('node:child_process').spawn(exe,['--headless','--disable-gpu','--no-first-run',
+        '--user-data-dir='+path.join(dir,'integration'),'http://127.0.0.1:'+server.address().port+'/'],{stdio:'ignore'});
+      chrome.on('error',finish);
+      chrome.once('exit',()=>finish(Error('Chrome exited before reporting results')));
+    });
+  });
   console.log('CSV, XLSX, formula rejection and reset passed');
 }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:4})}
+}
+verify().catch(error=>{console.error(error);process.exitCode=1});
