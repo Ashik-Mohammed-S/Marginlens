@@ -6,7 +6,7 @@ const range=(start,n)=>day(start)+' – '+day(start+n-1,6);
 const prompts={volume:'How many units sold?',leaders:'Top products by units',gains:'What drove growth?',losses:'Which products declined?',peak:'Best week?'};
 function add(parent,tag,text='',cls=''){
   const node=document.createElement(tag);
-  node.textContent=text; node.className=cls; parent.append(node); return node;
+  node.textContent=text; if(cls) node.className=cls; parent.append(node); return node;
 }
 for (const [key,question] of Object.entries(prompts)) {
   const btn=add(el('chips'),'button',question);
