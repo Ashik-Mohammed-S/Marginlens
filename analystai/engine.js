@@ -32,24 +32,25 @@ function intent(question) {
   return best;
 }
 function validate(data) {
-  if (!Array.isArray(data) || data.length!==20 || new Set(data.map(x=>x.sku)).size!==20 ||
-    !data.every(x=>typeof x.sku==='string' && /^[0-9]{5}[A-Z]*$/.test(x.sku) &&
+  if (!Array.isArray(data) || !data.length || data.length>100 || new Set(data.map(x=>x.sku)).size!==data.length ||
+    !data.every(x=>typeof x.sku==='string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(x.sku) &&
       typeof x.name==='string' && x.name.trim() && Array.isArray(x.units) &&
-      x.units.length===52 && x.units.every(u=>Number.isSafeInteger(u)&&u>=0&&u<=1e8)))
+      x.units.length===data[0].units.length && x.units.length>=8 && x.units.length<=52 && x.units.every(u=>Number.isSafeInteger(u)&&u>=0&&u<=1e8)))
     throw Error('Invalid retail snapshot');
 }
 const sum = xs=>xs.reduce((a,b)=>a+b,0);
 function analyse(data,n,key) {
   validate(data);
-  if (![4,8,13,26].includes(n) || !Object.hasOwn(examples,key)) throw Error('Invalid scope');
+  const count=data[0].units.length;
+  if (2*n>count || ![4,8,13,26].includes(n) || !Object.hasOwn(examples,key)) throw Error('Invalid scope');
   const rows = data.map(({sku,name,units})=>{
     const now=sum(units.slice(-n)), prior=sum(units.slice(-2*n,-n));
     return {sku,name,now,prior,delta:now-prior};
   });
-  const weeks=Array.from({length:2*n},(_,i)=>sum(data.map(d=>d.units[52-2*n+i])));
+  const weeks=Array.from({length:2*n},(_,i)=>sum(data.map(d=>d.units[count-2*n+i])));
   const now=sum(weeks.slice(n)), prior=sum(weeks.slice(0,n));
   const highest=Math.max(...weeks.slice(n));
-  const peaks=weeks.flatMap((v,i)=>i>=n && v===highest?[52-2*n+i]:[]);
+  const peaks=weeks.flatMap((v,i)=>i>=n && v===highest?[count-2*n+i]:[]);
   let ranked=rows.slice();
   if(key==='gains') ranked=rows.filter(r=>r.delta>0).sort((a,b)=>b.delta-a.delta);
   else if(key==='losses') ranked=rows.filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta);
