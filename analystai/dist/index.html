@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yt9WDT6za4/Zq62/Bs6Inkhdzwm+/FKkMSlCxSh0/NI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w6UnT6dYimJ7Jgq1NOm1OXLYDfomGslnmmt6Cu0K6mk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -26,11 +26,25 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 #planning .tag{margin-top:4px}#planning .hero .big{margin:10px 0;font-size:clamp(26px,4vw,42px);overflow-wrap:anywhere}
 #planning .choices{margin:12px 0}#planning a{color:#095343;font-weight:600}#planning table{width:100%}
 @media(max-width:540px){#sections{gap:13px}#sections button{font-size:12px}.score{font-size:12px;grid-template-columns:1fr 20% 52px}}
+body{background:#f3f6f5;font-variant-numeric:tabular-nums}main{max-width:1240px}header{padding:18px 0;border:0}header strong{display:flex;align-items:center}header svg{margin-right:10px}header button,#saveReport{font-size:14px;font-weight:600;white-space:nowrap}#saveReport{padding:11px 17px;color:white;background:#105949;border-radius:9px;text-decoration:none}
+#sections{gap:28px}#sections button{padding-top:8px}#sections button:first-child{order:0}
+h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wrap:wrap}.scope{margin-bottom:15px}.scope p{margin:0}
+#overview{overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#overview article{border-radius:14px;box-shadow:0 3px 8px #13342904}
+.kpis article{padding:17px 19px}.kpis .big{font-size:clamp(24px,3vw,34px);letter-spacing:-1.3px;margin:3px 0}.kpis article:first-child{background:#103c35;color:white;border-color:#103c35}.kpis article:first-child small{color:#d9efe7}
+#overview .grid{grid-template-columns:1.45fr 1fr;gap:14px;margin:14px 0}#overview h2{font-size:19px;margin:0 0 6px}
+#overview svg{width:100%;display:block;margin:12px auto 0}#overview .item{margin:13px 0 0}
+#overview .legend span:before{background:#91a8a2}#overview .legend span+span:before{background:#08795b}
+#overview .notes{border-left:4px solid #208367}#overview .notes p:last-child{margin-bottom:0}.rise{color:#08654b}.fall{color:#ad422f}
+#plannerAsk{margin:15px 0 8px}#reply{font-size:15px;line-height:1.6;overflow-wrap:anywhere}#reply:empty{display:none}
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:18px 0;font-size:14px;font-weight:600}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpis article{padding:13px}#overview .grid{grid-template-columns:1fr}#sections{gap:0;justify-content:space-between}#sections button{font-size:12px}#overview article{padding:14px}.titleLine{margin:17px 0 12px}#saveReport{padding:8px 12px;font-size:13px}#overview .tag{letter-spacing:.7px;font-size:10px}#plannerAsk input{font-size:14px}header small{display:none}.scope{gap:8px}}
+@media print{body{background:white}article{break-inside:avoid}*{print-color-adjust:exact}}
 </style></head><body><main>
-<header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
-<nav id="sections" aria-label="Analysis"><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
-<h1 id="sectionTitle">Ask about unit sales</h1>
-<section class="import" aria-label="Data source">
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103c35"/><path d="M8 25V17M17 25V10M26 25V5" stroke="#b6ef9c" stroke-width="4"/></svg>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small><button id="toggleData" aria-expanded="false" aria-controls="importBox">Import data</button></header>
+<nav id="sections" aria-label="Analysis"><button aria-pressed="false" data-overview>Overview</button><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
+<div class="line titleLine"><h1 id="sectionTitle">Executive overview</h1><a id="saveReport" download="AnalystAI-brief.html">Download brief ↓</a></div>
+<section id="importBox" hidden class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
 <a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
 <small>Week (Monday) · SKU · Product · Units &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
@@ -38,6 +52,8 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <div role="alert" id="issue"></div></section>
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
+<section id="overview" aria-label="Executive overview"></section>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a></div>
 <div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
@@ -62,11 +78,13 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
 </div><section id="planning" hidden aria-label="Planning tools">
+<div id="plannerTools"><form id="plannerAsk"><input id="forecastText" aria-label="Ask about the forecast" placeholder="Forecast next week for SKU 22197" autocomplete="off" maxlength="180"><button>Ask →</button></form>
+<div class="choices" id="forecastPrompts"></div><p id="reply" role="status"></p></div>
 <label for="productChoice">Product</label><select id="productChoice"></select>
 <div id="insights" aria-live="polite"></div>
 <p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
-</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
-<a href="https://github.com/Ashik-Mohammed-S/Marginlens/blob/345828ef15b3c7d234f6043be861cfb0b2b75bcb/analystai/AnalystAI.xlsx" rel="noopener noreferrer" target="_blank">Excel dashboard for the demo data</a><br>Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Only unit counts are available.<br>
+Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>'use strict';
 const examples = {
   volume: ['how many units sold','total sales volume','compare unit sales','how did sales change','units sold','sales trend'],
@@ -573,15 +591,15 @@ function render(){
   table(['Product / SKU','Previous','Current','Change'],a.rows.map(r=>[r.name+' · '+r.sku,r.prior,r.now,r.delta]));
   table(['Week starting','Units'],weekly);
 }
-el('ask').onsubmit=e=>{e.preventDefault();render()};
+el('ask').onsubmit=e=>{e.preventDefault();if(!routeForecast(el('q').value))render()};
 el('view').onchange=()=>{if(lastPlan){el('q').value=prompts[lastPlan.key];render()}};
-el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
+el('period').onchange=()=>{if(tab===3)drawOverview();el('q').value=prompts[lastPlan?.key||'gains'];render()};
 render();
 
 const demoLabel=el('source').textContent;
 function activate(items,start,label){
   validate(items);
-  active=items;origin=start;lastPlan=null;fit=null;openPanel(tab);
+  active=items;origin=start;lastPlan=null;fit=null;
   el('source').textContent=label;
   el('reset').hidden=items===snapshot;
   const count=items[0].units.length;
@@ -589,7 +607,7 @@ function activate(items,start,label){
   if(Number(el('period').value)*2>count)el('period').value='4';
   el('issue').textContent='';
   el('q').value=prompts.gains;
-  render();
+  render();openPanel(tab);
 }
 el('pick').onclick=()=>el('file').click();
 el('reset').onclick=()=>activate(snapshot,Date.UTC(2010,11,6),demoLabel);
@@ -619,28 +637,33 @@ for(let w=0;w<8;w++){
 }
 el('sample').href=URL.createObjectURL(new Blob([sampleRows.join('\r\n')],{type:'text/csv'}));
 
-const panels=[...el('sections').children], choice=el('productChoice'), insights=el('insights');
+const panels=[...el('sections').children].slice(1).concat(el('sections').firstElementChild), choice=el('productChoice'), insights=el('insights');
 let tab=0, fit=null, model=0;
 const percent=v=>v===null?'N/A':(100*v).toFixed(1)+'%';
 const quantity=v=>fmt(Math.round(v));
 function openPanel(index){
   tab=index;
   panels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)));
-  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together'][index];
+  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together','Executive overview'][index];
   el('sales').hidden=index!==0;
-  el('period').hidden=index!==0;
-  el('planning').hidden=index===0;
+  el('period').hidden=index===1||index===2;
+  el('overview').hidden=el('saveReport').hidden=el('actions').hidden=index!==3;
+  el('plannerTools').hidden=index!==1;
+  el('reply').textContent=el('forecastText').value='';
+  if(index===3)drawOverview();
+  el('forecastText').placeholder='Forecast next week for SKU '+active[0].sku;
+  el('planning').hidden=index===0||index===3;
   el('forecastLink').hidden=index!==1||active!==snapshot;
   choice.replaceChildren();insights.replaceChildren();
   const allowed=index===1?active[0].units.length>=28:index===2&&active===snapshot;
   choice.hidden=choice.labels[0].hidden=!allowed;
-  if(!index)return;
+  if(!index||index===3)return;
   if(!allowed){
     add(insights,'p',index===1?'Forecasting needs at least 28 complete weeks. Import a longer history or restore the demo.':'Weekly sales do not identify shared baskets. Restore the demo to explore historical product pairs.');
     return;
   }
   if(index===1){
-    fit=demand(active);model=fit.best;
+    fit??=demand(active);model=fit.best;
     add(choice,'option','All products').value='-1';
   }
   active.forEach((p,i)=>add(choice,'option',p.name+' · '+p.sku).value=String(i));
@@ -685,7 +708,7 @@ function drawInsights(){
   fit.labels.forEach((name,i)=>{
     const button=add(controls,'button',name);
     button.setAttribute('aria-pressed',String(i===model));
-    button.onclick=()=>{model=i;drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
+    button.onclick=()=>{model=i;el('reply').textContent='';drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
   });
   const evidence=add(insights,'article');
   add(evidence,'h2','Forecast vs actual');
@@ -701,5 +724,166 @@ function drawInsights(){
   add(insights,'p','Log ridge regression learns from prior sales across products. These historical comparisons are exploratory. The selected period in Sales analysis does not change this forecast.','muted');
 }
 panels.forEach((btn,i)=>btn.onclick=()=>openPanel(i));
-choice.onchange=drawInsights;
+choice.onchange=()=>{el('reply').textContent='';drawInsights()};
+
+'use strict';
+function forecastQuestion(text,items,index,model,best){
+  if(typeof text!=='string'||text.length>180)return null;
+  let q=text.trim().replace(/[?!.]+$/,'').trim();
+  const scope=q.match(/(?:^|\s+)(?:(?:for|what about|how about|only|show)\s+)?(?:sku\s+([\w.-]{1,40})|(all products))$/i);
+  if(scope){
+    index=scope[2]?-1:items.findIndex(item=>item.sku===scope[1]);
+    if(scope[1]&&index<0)return null;
+    q=q.slice(0,scope.index).trim();
+  }
+  const method=q.match(/(?:^|\s+)(?:(?:using|use|with|try|switch to|what about|how about)\s+)?(?:the )?(ridge(?: regression)?|log ridge(?: regression)?|(?:4|8|13)[ -]week (?:mean|average)|last week|default(?: model)?|validation winner)$/i);
+  if(method){
+    const name=method[1].toLowerCase();
+    model=name.includes('ridge')?4:name==='last week'?0:parseInt(name)?[0,4,8,13].indexOf(parseInt(name)):best;
+    q=q.slice(0,method.index).trim();
+  }
+  if(!q&&!scope&&!method)return null;
+  if(q&&!/^(?:(?:please |can you )?(?:(?:show |give me )?(?:the )?(?:forecast|predict|estimate)(?: (?:unit sales|units|sales|demand))?(?: (?:for )?next week)?|next week(?:'s)?(?: forecast| sales| demand)?|how many units (?:will we sell|do you expect) next week|what(?:'s| is) (?:the )?forecast(?: for next week)?|how accurate(?: is (?:it|the forecast))?|(?:show )?(?:forecast )?error))$/i.test(q))return null;
+  return {index,model};
+}
+if(typeof module!=='undefined')module.exports={forecastQuestion};
+
+'use strict';
+let reportUrl;
+function comparisonChart(container,weekly,n,start){
+  const svgNS='http://www.w3.org/2000/svg';
+  const chart=document.createElementNS(svgNS,'svg');
+  chart.setAttribute('viewBox','0 0 540 235');
+  chart.setAttribute('role','img');
+  chart.setAttribute('aria-label','Weekly unit sales. Previous period '+weekly.slice(0,n).join(', ')+'. Current period '+weekly.slice(n).join(', '));
+  container.append(chart);
+  const shape=(tag,attrs,text='')=>{
+    const node=document.createElementNS(svgNS,tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    node.textContent=text;chart.append(node);return node;
+  };
+  const top=Math.max(4,Math.ceil(Math.max(...weekly)/4)*4);
+  const x=i=>70+445*i/(n-1),y=v=>194-172*v/top;
+  const style={fill:'#486860','font-size':14,'text-anchor':'middle'};
+  for(let j=0;j<=4;j++){
+    const v=top*j/4;
+    shape('line',{x1:70,x2:515,y1:y(v),y2:y(v),stroke:'#dfe9e5'});
+    shape('text',{...style,x:32,y:y(v)+5},v>=1e6?(v/1e6).toFixed(1)+'m':v>=1e3?(v/1e3).toFixed(1)+'k':fmt(v));
+  }
+  for(let j=0;j<4;j++){
+    const i=Math.round((n-1)*j/3);
+    shape('text',{...style,x:x(i),y:222},'W'+(i+1));
+  }
+  for(let k=0;k<2;k++){
+    const vs=weekly.slice(n*k,n*(k+1)), color=k?'#08795b':'#91a8a2';
+    shape('polyline',{points:vs.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:color,'stroke-width':k?4:3,'stroke-linejoin':'round','stroke-dasharray':k?'none':'7 5'});
+    vs.forEach((v,i)=>{
+      const dot=shape('circle',{cx:x(i),cy:y(v),r:n>13?3:5,fill:color,stroke:'white'});
+      const title=document.createElementNS(svgNS,'title');
+      title.textContent=day(start+k*n+i)+' · '+fmt(v)+' units';dot.append(title);
+    });
+  }
+}
+function drawOverview(){
+  const box=el('overview'),n=Number(el('period').value),end=active[0].units.length;
+  const a=analyse(active,n,'gains'),loss=analyse(active,n,'losses');
+  const current=range(end-n,n),prior=range(end-2*n,n);
+  box.replaceChildren();
+  fit??=demand(active);
+  const forecast=fit?quantity(sum(fit.next.map(r=>r.values[fit.best]))):'N/A';
+  const rate=fit?.wape[fit.best]??null;
+  const stats=add(box,'div','','kpis');
+  function kpi(label,value,note,cls=''){
+    const tile=add(stats,'article');
+    add(tile,'div',label,'tag');add(tile,'div',value,'big '+cls);add(tile,'small',note);
+  }
+  kpi('Units sold',fmt(a.now),fmt(a.prior)+' in prior period');
+  kpi('Unit growth',a.pct===null?'N/A':signed(Number(a.pct.toFixed(1)))+'%',signed(a.delta)+' units',a.delta<0?'fall':'rise');
+  kpi('Products growing',a.ranked.length+' / '+active.length,loss.ranked.length+' declined');
+  kpi('Next week',forecast,fit?'Units · '+fit.labels[fit.best]:'Needs 28 weeks of data');
+  const grid=add(box,'div','','grid');
+  const chart=add(grid,'article');
+  add(chart,'h2','Weekly unit sales');
+  add(chart,'small',current);
+  comparisonChart(chart,a.weeks,n,end-2*n);
+  const legend=add(chart,'div','','legend');
+  add(legend,'span','Prior '+n+' weeks');add(legend,'span','Current '+n+' weeks');
+  const drivers=add(grid,'article');
+  add(drivers,'h2','Largest product shifts');add(drivers,'small','Ranked by absolute change in units');
+  const ranked=a.rows.slice().sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,5);
+  for(const row of ranked){
+    const item=add(drivers,'div','','item'),line=add(item,'div','','line');
+    add(line,'span',row.name);add(line,'b',signed(row.delta),row.delta<0?'fall':'rise');
+    const track=add(item,'div','','track');
+    add(track,'div','',row.delta<0?'down':'').style.width=100*Math.abs(row.delta)/(Math.abs(ranked[0].delta)||1)+'%';
+  }
+  const notes=add(box,'article','','notes');
+  add(notes,'h2','What to review');
+  const brief=retailBrief(a,'gains',n,day);
+  add(notes,'p',brief.lead+' '+brief.focus);
+  if(loss.ranked.length){
+    const r=loss.ranked[0];
+    add(notes,'p','Check availability and promotions for '+r.name+' ('+r.sku+'). It had the largest decline, down '+fmt(-r.delta)+' units. The sales data alone cannot establish why.');
+  }
+  if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
+  add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
+  if(reportUrl)URL.revokeObjectURL(reportUrl);
+  if(reportUrl)URL.revokeObjectURL(reportUrl);
+  const markup=executiveBrief(box,current,prior);
+  reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));
+  el('saveReport').href=reportUrl;
+}
+function executiveBrief(box,current,prior){
+  const doc=document.implementation.createHTMLDocument('AnalystAI retail brief');
+  const csp=add(doc.head,'meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; style-src 'unsafe-inline'";
+  const viewport=add(doc.head,'meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';
+  add(doc.head,'style',document.querySelector('style').textContent);
+  const main=add(doc.body,'main');
+  add(main,'h1','AnalystAI · Retail brief');add(main,'p',current+' vs '+prior);
+  add(main,'p',active===snapshot?'UCI Online Retail · D. Chen · CC BY 4.0 · https://doi.org/10.24432/C5BW33 · Weekly merchandise units':'Imported weekly sales · '+active.length+' products','muted');
+  main.append(box.cloneNode(true));
+  reportUrl=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
+  el('saveReport').href=reportUrl;
+}
+
+function routeForecast(text){
+  if(!/\b(?:forecast|predict|next week|estimate demand)\b/i.test(text))return false;
+  const scope=lastPlan?.sku;
+  openPanel(1);
+  if(scope&&fit){choice.value=String(active.findIndex(x=>x.sku===scope));drawInsights()}
+  el('forecastText').value=text;
+  answerForecast();
+  return true;
+}
+function answerForecast(){
+  const reply=el('reply');
+  if(!fit){reply.textContent='Import 28 or more weeks to forecast demand.';return}
+  const plan=forecastQuestion(el('forecastText').value,active,Number(choice.value),model,fit.best);
+  if(!plan){
+    reply.textContent='Try “Forecast next week”, “Use ridge” or “For SKU '+active[0].sku+'”. Only one week ahead is supported.';
+    return;
+  }
+  choice.value=String(plan.index);model=plan.model;drawInsights();
+  const scope=plan.index<0?'All products':active[plan.index].name+' · '+active[plan.index].sku;
+  const select=week=>plan.index<0?week:[week[plan.index]];
+  const prediction=sum(select(fit.next).map(r=>r.values[model]));
+  const history=fit.history.flatMap(select);
+  const actual=sum(history.map(r=>r.actual));
+  const error=actual?sum(history.map(r=>Math.abs(r.values[model]-r.actual)))/actual:null;
+  reply.textContent=scope+' · '+fit.labels[model]+' estimates '+quantity(prediction)+' units for the week of '+day(active[0].units.length)+'. '+
+    (error===null?'Weighted error is undefined because actual sales were zero.':'Weighted absolute error was '+percent(error)+' over the last '+fit.span+' weeks.')+
+    (error===null||error>.30?' Review before ordering.':'');
+  el('forecastText').value='';
+}
+el('plannerAsk').onsubmit=e=>{e.preventDefault();answerForecast()};
+for(const prompt of ['Forecast next week','Use ridge','How accurate is it?','For all products']){
+  add(el('forecastPrompts'),'button',prompt).onclick=()=>{el('forecastText').value=prompt;answerForecast()};
+}
+el('toggleData').onclick=()=>{
+  el('importBox').hidden=!el('importBox').hidden;
+  el('toggleData').setAttribute('aria-expanded',String(!el('importBox').hidden));
+};
+el('explore').onclick=()=>{openPanel(0);el('q').focus()};
+el('outlook').onclick=()=>{openPanel(1);el('forecastText').focus()};
+openPanel(3);
 </script></body></html>

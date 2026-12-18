@@ -179,3 +179,16 @@ test('historical recommendations use distinct supported pairs',()=>{
       assert.ok(sku!==p.sku&&count>=10&&rate>=0&&rate<=100&&lift>0);
   }
 });
+
+const {forecastQuestion:parseForecast}=require('./forecast_ask.js');
+test('forecast follow-ups preserve scope and reject unsupported requests',()=>{
+  const ask=q=>parseForecast(q,data,-1,3,3);
+  const plan=ask('Forecast next week for SKU 22197');
+  assert.equal(data[plan.index].sku,'22197');
+  const follow=q=>parseForecast(q,data,plan.index,4,3);
+  assert.deepEqual(follow('How accurate is it?'),{index:plan.index,model:4});
+  assert.deepEqual(follow('For all products'),{index:-1,model:4});
+  assert.deepEqual(follow('Use the 8-week mean'),{index:plan.index,model:2});
+  assert.deepEqual(ask('Predict sales next week using ridge regression'),{index:-1,model:4});
+  for(const q of ['Forecast 4 weeks','Forecast revenue','Forecast for SKU unknown','<script>',''])assert.equal(ask(q),null);
+});

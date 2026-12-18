@@ -4,6 +4,12 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Executive overview and forecast questions
+
+Open **Overview** to compare the latest 4, 8, 13 or 26 weeks against the previous equal period. The line chart aligns weeks within each period. The five largest absolute changes include both gains and losses. Select **Download brief** to save an offline HTML report with the current comparison, recommendations and forecast review flag. Open the file in a browser to print or save as PDF. The report contains product names and sales figures. Review imported data before sharing.
+
+In **Sales analysis**, try “Forecast next week for SKU 22197”. In **Forecast**, follow with “Use ridge”, “How accurate is it?” or “For all products”. The forecast supports one week ahead, uses the full available history and keeps the current product and model between follow-ups. These are predefined question patterns. Imports clear the previous selection. Use **Import data** to access the template and restore the demo.
+
 ## Forecast and basket recommendations in the browser
 
 Choose **Forecast** to compare five one-week estimates, switch products and inspect weekly misses. For the historical demo, the 13-week mean won the validation period and predicts 9,496 units for the week of 5 December 2011. Log ridge regression estimates 10,049 units. The Power BI snapshot below follows the original moving-average selection.

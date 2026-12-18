@@ -1,25 +1,30 @@
-const panels=[...el('sections').children], choice=el('productChoice'), insights=el('insights');
+const panels=[...el('sections').children].slice(1).concat(el('sections').firstElementChild), choice=el('productChoice'), insights=el('insights');
 let tab=0, fit=null, model=0;
 const percent=v=>v===null?'N/A':(100*v).toFixed(1)+'%';
 const quantity=v=>fmt(Math.round(v));
 function openPanel(index){
   tab=index;
   panels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)));
-  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together'][index];
+  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together','Executive overview'][index];
   el('sales').hidden=index!==0;
-  el('period').hidden=index!==0;
-  el('planning').hidden=index===0;
+  el('period').hidden=index===1||index===2;
+  el('overview').hidden=el('saveReport').hidden=el('actions').hidden=index!==3;
+  el('plannerTools').hidden=index!==1;
+  el('reply').textContent=el('forecastText').value='';
+  if(index===3)drawOverview();
+  el('forecastText').placeholder='Forecast next week for SKU '+active[0].sku;
+  el('planning').hidden=index===0||index===3;
   el('forecastLink').hidden=index!==1||active!==snapshot;
   choice.replaceChildren();insights.replaceChildren();
   const allowed=index===1?active[0].units.length>=28:index===2&&active===snapshot;
   choice.hidden=choice.labels[0].hidden=!allowed;
-  if(!index)return;
+  if(!index||index===3)return;
   if(!allowed){
     add(insights,'p',index===1?'Forecasting needs at least 28 complete weeks. Import a longer history or restore the demo.':'Weekly sales do not identify shared baskets. Restore the demo to explore historical product pairs.');
     return;
   }
   if(index===1){
-    fit=demand(active);model=fit.best;
+    fit??=demand(active);model=fit.best;
     add(choice,'option','All products').value='-1';
   }
   active.forEach((p,i)=>add(choice,'option',p.name+' · '+p.sku).value=String(i));
@@ -64,7 +69,7 @@ function drawInsights(){
   fit.labels.forEach((name,i)=>{
     const button=add(controls,'button',name);
     button.setAttribute('aria-pressed',String(i===model));
-    button.onclick=()=>{model=i;drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
+    button.onclick=()=>{model=i;el('reply').textContent='';drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
   });
   const evidence=add(insights,'article');
   add(evidence,'h2','Forecast vs actual');
@@ -80,4 +85,4 @@ function drawInsights(){
   add(insights,'p','Log ridge regression learns from prior sales across products. These historical comparisons are exploratory. The selected period in Sales analysis does not change this forecast.','muted');
 }
 panels.forEach((btn,i)=>btn.onclick=()=>openPanel(i));
-choice.onchange=drawInsights;
+choice.onchange=()=>{el('reply').textContent='';drawInsights()};

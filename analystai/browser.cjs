@@ -9,7 +9,7 @@ try{
   fs.copyFileSync('dist/index.html',file);
   for(const width of [390,1280]){
     const html=execFileSync(exe,['--headless','--disable-gpu','--no-first-run','--user-data-dir='+dir,'--window-size='+width+',950','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','pipe']});
-    for(const text of ['46,426 units','Popcorn Holder','+7,296','aria-pressed="true"','<td>5,979</td>'])
+    for(const text of ['Executive overview','46,426 units','Popcorn Holder','+7,296','aria-pressed="true"','<td>5,979</td>'])
       if(!html.includes(text)) throw Error('Missing rendered result '+text);
     console.log('Chrome rendered the offline report at width',width);
   }
@@ -27,6 +27,21 @@ try{
       await el('file').onchange();
     };
     const ask=q=>{el('q').value=q;el('ask').requestSubmit()};
+    const overview=el('overview');
+    check(!overview.hidden&&overview.textContent.includes('46,426')&&overview.querySelectorAll('polyline').length===2,'overview');
+    const briefDoc=()=>new DOMParser().parseFromString(executiveBrief(overview,'current','prior'),'text/html');
+    const doc=briefDoc();
+    check(doc.querySelectorAll('polyline').length===2&&doc.body.textContent.includes('46,426')&&doc.body.textContent.includes('Review before ordering')&&!doc.querySelector('script,form,a,iframe'),'offline brief');
+    const saved=el('saveReport').href;
+    el('period').value='8';el('period').onchange();
+    check(saved!==el('saveReport').href&&overview.textContent.includes('79,331'),'brief refresh');
+    el('period').value='4';el('period').onchange();
+    el('explore').click();
+    ask('Forecast next week for SKU 22197');
+    check(el('reply').textContent.includes('Popcorn Holder'),'route forecast');
+    el('forecastText').value='Use ridge';el('plannerAsk').requestSubmit();
+    check(el('reply').textContent.includes('22197')&&el('reply').textContent.includes('Log ridge'),'follow-up');
+    panels[0].click();
     check(el('lead').textContent.includes('13,521') && el('focus').textContent.includes('7,296'),'brief');
     check(el('bars').children.length===8 && el('bars').children[1].className==='new','auto pairing');
     panels[1].click();
@@ -59,6 +74,10 @@ try{
     check(choice.hidden&&!insights.textContent.includes('337 shared baskets'),'no demo pairs on imports');
     panels[1].click();
     check(insights.textContent.includes('28 complete weeks'),'short history');
+    panels[0].click();
+    panels[3].click();
+    check(!briefDoc().body.textContent.includes('Popcorn')&&briefDoc().body.textContent.includes('Imported weekly sales'),'private brief');
+    check(overview.textContent.includes('Needs 28 weeks')&&!overview.textContent.includes('Popcorn Holder'),'imported overview');
     panels[0].click();
     check(el('total').textContent==='100 units' && el('period').value==='4','CSV total');
     check(el('period').options[1].disabled && el('bars').children.length===8,'time scope');

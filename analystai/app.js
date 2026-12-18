@@ -119,15 +119,15 @@ function render(){
   table(['Product / SKU','Previous','Current','Change'],a.rows.map(r=>[r.name+' · '+r.sku,r.prior,r.now,r.delta]));
   table(['Week starting','Units'],weekly);
 }
-el('ask').onsubmit=e=>{e.preventDefault();render()};
+el('ask').onsubmit=e=>{e.preventDefault();if(!routeForecast(el('q').value))render()};
 el('view').onchange=()=>{if(lastPlan){el('q').value=prompts[lastPlan.key];render()}};
-el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
+el('period').onchange=()=>{if(tab===3)drawOverview();el('q').value=prompts[lastPlan?.key||'gains'];render()};
 render();
 
 const demoLabel=el('source').textContent;
 function activate(items,start,label){
   validate(items);
-  active=items;origin=start;lastPlan=null;fit=null;openPanel(tab);
+  active=items;origin=start;lastPlan=null;fit=null;
   el('source').textContent=label;
   el('reset').hidden=items===snapshot;
   const count=items[0].units.length;
@@ -135,7 +135,7 @@ function activate(items,start,label){
   if(Number(el('period').value)*2>count)el('period').value='4';
   el('issue').textContent='';
   el('q').value=prompts.gains;
-  render();
+  render();openPanel(tab);
 }
 el('pick').onclick=()=>el('file').click();
 el('reset').onclick=()=>activate(snapshot,Date.UTC(2010,11,6),demoLabel);
