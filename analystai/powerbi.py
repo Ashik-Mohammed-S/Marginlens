@@ -83,28 +83,29 @@ for page,title in [('overview','Sales performance'),('detail','Product compariso
         visual('mix','clusteredBarChart','Units by product',630,188,634,594,Category=['Product'],Y=['Current units','Previous units'])
     else:
         visual('detailtable','tableEx','Product results for the two periods ending 4 Dec 2011',16,188,1248,594,Values=['SKU','Product','Current units','Previous units','Unit change','Growth','Unit share'])
-zip_path=root/'AnalystAI-PowerBI.zip'
-if '--check' in sys.argv:
-    with zipfile.ZipFile(root/'AnalystAI.pbix') as saved:
-        assert saved.testzip() is None
-        assert saved.getinfo('DataModel').file_size > 0
-        expected = {p[len(report):] for p in files if p.endswith('/visual.json')}
-        actual = {p[len('Report/'):] for p in saved.namelist() if p.endswith('/visual.json')}
-        assert expected == actual
-        for path in expected:
-            visual_data = json.loads(saved.read('Report/'+path))['visual']
-            assert visual_data['visualType'] == json.loads(files[report+path])['visual']['visualType']
-            if '/detailtable/' in path:
-                assert len(visual_data['query']['queryState']['Values']['projections']) == 7
-    with zipfile.ZipFile(zip_path) as z:
-        assert set(z.namelist())==set(files)
-        for path,content in files.items():
-            assert z.read(path)==content,path
-else:
-    with zipfile.ZipFile(zip_path,'w') as z:
-        for path,content in files.items():
-            target=root/'report'/path
-            target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(content)
-            z.writestr(zipfile.ZipInfo(path),content,compress_type=zipfile.ZIP_DEFLATED)
-print(len(files),'Power BI project files and',len(rows),'sales records')
+if __name__ == '__main__':
+    zip_path=root/'AnalystAI-PowerBI.zip'
+    if '--check' in sys.argv:
+        with zipfile.ZipFile(root/'AnalystAI.pbix') as saved:
+            assert saved.testzip() is None
+            assert saved.getinfo('DataModel').file_size > 0
+            expected = {p[len(report):] for p in files if p.endswith('/visual.json')}
+            actual = {p[len('Report/'):] for p in saved.namelist() if p.endswith('/visual.json')}
+            assert expected == actual
+            for path in expected:
+                visual_data = json.loads(saved.read('Report/'+path))['visual']
+                assert visual_data['visualType'] == json.loads(files[report+path])['visual']['visualType']
+                if '/detailtable/' in path:
+                    assert len(visual_data['query']['queryState']['Values']['projections']) == 7
+        with zipfile.ZipFile(zip_path) as z:
+            assert set(z.namelist())==set(files)
+            for path,content in files.items():
+                assert z.read(path)==content,path
+    else:
+        with zipfile.ZipFile(zip_path,'w') as z:
+            for path,content in files.items():
+                target=root/'report'/path
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(content)
+                z.writestr(zipfile.ZipInfo(path),content,compress_type=zipfile.ZIP_DEFLATED)
+    print(len(files),'Power BI project files and',len(rows),'sales records')

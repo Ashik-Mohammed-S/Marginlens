@@ -4,6 +4,33 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Forecasting and stock planning
+
+[Open the Power BI forecast](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.pbix) · [Download the editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.zip)
+
+**What would a buyer have expected before each week began?** The selected model predicted 69,909 units across eight weeks. Actual sales reached 79,331. The shortfall of 9,422 units warrants a review before purchasing. These are historical estimates for 20 products. The report does not send orders.
+
+| Forecast | Validation WAPE | Final eight weeks WAPE |
+| --- | ---: | ---: |
+| Previous week | 50.6% | 49.7% |
+| Four-week mean | 45.8% | 40.4% |
+| Eight-week mean | 41.6% | 39.7% |
+| **13-week mean** | **40.9%** | **41.2%** |
+
+The first 36 weeks define the product cohort. Weeks 37–44 select a single averaging window by minimum total absolute error. Each forecast uses only prior observations, including earlier actuals as the test progresses. The eight-week mean performed best in weeks 45–52, a result only visible after selection. WAPE divides total absolute error across product-weeks by total actual units. MAE averages absolute error in units. Bias sums forecast minus actual units.
+
+In **Forecast vs actual**, filter by product and inspect the weekly line chart and product errors. In **Stock scenario**, select the assumed inventory position per SKU. The same assumption applies to every selected product. A 200-unit assumption gives a combined simulated order of 12,933 units for the week of 5 December 2011. Clear the selection to leave order quantities blank.
+
+The one-week target rounds up forecast plus a buffer. The buffer uses the nonnegative part of each product's nearest-rank 90th percentile of actual minus forecast over the last 16 weeks. This is a planning heuristic with limited history. Each order is the greater of zero and target minus inventory position. Actual stock, supplier constraints, promotions and lead times are unavailable.
+
+### Refresh and monitoring
+
+GitHub Actions rebuilds the forecast on relevant pushes and pull requests. The Monday schedule runs on the default branch after merge. The source is the committed historical sample plus any complete public weekly observations appended to `weekly.csv` in this directory. Use the header `Monday,SKU,Units` and one row per existing SKU per week, starting 2011-12-05 in chronological order. Only use public data in this repository. With no new rows, the sample stays unchanged. Browser uploads are separate.
+
+Run `python3 -m unittest -v test_forecast`, `python3 forecast.py` and `python3 forecast_report.py` from this directory. CI reports validation and holdout metrics and flags WAPE above 30%, undefined WAPE or MAE worse than the previous-week benchmark. The 30% limit is a demo review threshold. Invalid weekly data fails the build.
+
+Download the workflow artifact for refreshed CSVs, metrics and the regenerated project ZIP. Extract the ZIP separately, open AnalystAI.pbip in Power BI Desktop and select Refresh now. The PBIX is a saved sample snapshot. To replace it, save the refreshed project as AnalystAI-Forecast.pbix and verify both pages. The workflow leaves committed files unchanged.
+
 ## Executive summary and chart selection
 
 The summary uses the current product scope and comparison window. Download a plain text brief with the periods, totals and selected finding. A zero baseline has no percentage change. Unit changes describe the data and do not establish causes.
