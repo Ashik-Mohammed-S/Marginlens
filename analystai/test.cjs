@@ -121,3 +121,34 @@ test('committed release matches the reproducible build in CI',()=>{
     assert.deepEqual(fs.readFileSync('dist/index.html'),execFileSync('git',['show','HEAD:analystai/dist/index.html']));
   }
 });
+
+const {retailBrief,suggestReview}=require('./brief.js');
+test('summary follows input scope, sign, zero baseline and ties',()=>{
+  const summary=(a,key)=>retailBrief(a,key,4,String);
+  const demo=summary(analyse(data,4,'gains'),'gains');
+  assert.match(demo.lead,/13,521 units \(41.1%\)/);
+  assert.match(demo.focus,/Popcorn Holder.*7,296/);
+  assert.equal(demo.paired,true);
+  const one=[{name:'Test',sku:'A',units:[0,0,0,0,2,2,2,2]}];
+  const result=summary(analyse(one,4,'peak'),'peak');
+  assert.match(result.lead,/undefined/);
+  assert.match(result.focus,/4 weeks/);
+  assert.equal(result.paired,false);
+  one[0].units.reverse();
+  assert.match(summary(analyse(one,4,'losses'),'losses').lead,/fell by 8 units/);
+  one[0].units.fill(0);
+  assert.match(summary(analyse(one,4,'gains'),'gains').focus,/No product/);
+  assert.match(summary(analyse(one,4,'volume'),'volume').lead,/held steady/);
+});
+test('AI suggestions require a ready model and accept one question without digits',async()=>{
+  const signal=new AbortController().signal;
+  let disposed=0;
+  const model=answer=>({availability:async()=>'available',create:async()=>({
+    prompt:async()=>answer,destroy:()=>disposed++})});
+  assert.equal(await suggestReview(null,'rose','volume',signal),null);
+  assert.equal(await suggestReview({availability:async()=>'downloadable'},'rose','volume',signal),null);
+  assert.equal(await suggestReview(model('Sales rose 25%?'),'rose','volume',signal),null);
+  const question='Did stock levels change?';
+  assert.equal(await suggestReview(model(question),'rose','volume',signal),question);
+  assert.equal(disposed,2);
+});

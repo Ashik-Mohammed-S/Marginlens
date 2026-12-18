@@ -9,6 +9,12 @@
 @media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
 .import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
 pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
+.brief{background:#e5efe5;border-left:4px solid #16755d;border-radius:0 12px 12px 0;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere}
+.brief p{margin:5px 0}.brief .choices{margin:12px 0 0}.brief a{font-size:13px;color:#125644;font-weight:600}
+.brief .tag{color:#17644f}.hero select{font-size:13px;padding:5px 8px;background:#164c43;color:white;border-color:#799f96}
+.hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
+.bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
+#aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
 </style></head><body><main>
 <header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
 <h1>Ask about unit sales</h1>
@@ -24,8 +30,17 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
 <section id="answer" aria-live="polite">
-<div id="context"></div><div class="grid">
+<div id="context"></div>
+<div class="brief">
+<div class="tag">Executive summary</div>
+<p id="lead"></p><p id="focus"></p>
+<div class="choices"><a id="exportBrief" download="AnalystAI-summary.txt">Download summary</a>
+<button type="button" id="suggest">Suggest a question with on-device AI</button></div>
+<p role="status" id="aiResult"></p>
+</div><div class="grid">
 <article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
+<div class="line"><span>Weekly units</span><select id="view" aria-label="Chart type"><option value="auto">Recommended</option><option value="timeline">Timeline</option><option value="paired">Paired bars</option></select></div>
+<small id="why"></small>
 <div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
 <div class="legend"><span id="before"></span><span id="after"></span></div></article>
 <article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
@@ -34,6 +49,6 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
-<footer>Local question matching with TF-IDF · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
-Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+<footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
+<a href="https://github.com/Ashik-Mohammed-S/Marginlens/blob/345828ef15b3c7d234f6043be861cfb0b2b75bcb/analystai/AnalystAI.xlsx" rel="noopener noreferrer" target="_blank">Excel dashboard for the demo data</a><br>Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>CODE</script></body></html>

@@ -2,6 +2,14 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Executive summary and chart selection
+
+The summary uses the current product scope and comparison window. Download a plain text brief with the periods, totals and selected finding. A zero baseline has no percentage change. Unit changes describe the data and do not establish causes.
+
+Recommended view pairs corresponding weeks for product comparisons up to 13 weeks. Volume, peak and 26-week views use a chronological chart. Switch views without changing the underlying calculation. The Excel link opens the public demo workbook.
+
+The optional on-device follow-up uses the browser LanguageModel API only when already available. It receives the sales direction and analysis type. The app sends no workbook contents or typed questions to a remote model. Treat generated questions as hypotheses. The standard calculations, follow-ups and export work without that API.
+
 ## Excel dashboard
 
 [Download AnalystAI.xlsx](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx) or [browse the workbook](AnalystAI.xlsx). The Excel file opens independently of the web app. It contains the public demo data only.

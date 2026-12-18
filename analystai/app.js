@@ -14,8 +14,12 @@ for (const [key,question] of Object.entries(prompts)) {
   btn.dataset.key=key;
   btn.onclick=()=>{el('q').value=question;render()};
 }
-let lastPlan=null;
+let lastPlan=null, briefURL, pendingSuggestion;
 function render(){
+  pendingSuggestion?.abort();pendingSuggestion=null;
+  if(briefURL)URL.revokeObjectURL(briefURL);
+  el('aiResult').textContent='';
+  el('suggest').disabled=false;
   const plan=resolveAsk(el('q').value,lastPlan,active,Number(el('period').value));
   const key=plan?.key;
   for(const b of el('chips').children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
@@ -46,14 +50,48 @@ function render(){
   t('total',fmt(a.now)+' units');
   t('comparison',signed(a.delta)+' units '+(a.pct===null?'':'('+signed(Number(a.pct.toFixed(1)))+'%)')+' vs '+fmt(a.prior)+' previously');
   t('before',range(count-2*n,n));t('after',range(count-n,n));
+  const brief=retailBrief(a,key,n,day);
+  t('lead',brief.lead);t('focus',brief.focus);
+  const summary=['AnalystAI retail sales',el('source').textContent,el('context').textContent,
+    prompts[key],range(count-n,n)+' compared with '+range(count-2*n,n),'',brief.lead,brief.focus].join('\n');
+  briefURL=URL.createObjectURL(new Blob([summary],{type:'text/plain;charset=utf-8'}));
+  el('exportBrief').href=briefURL;
+  el('suggest').onclick=async()=>{
+    const controller=new AbortController();
+    pendingSuggestion=controller;
+    el('suggest').disabled=true;
+    t('aiResult','Checking the on-device model…');
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    const unavailable='On-device AI is unavailable. Try comparing a different period or checking the peak week.';
+    try{
+      const q=await suggestReview(globalThis.LanguageModel,brief.move,key,controller.signal);
+      if(!controller.signal.aborted)t('aiResult',q?'AI suggestion — '+q:unavailable);
+    }catch{
+      if(!controller.signal.aborted)t('aiResult',unavailable);
+    }finally{
+      clearTimeout(timeout);
+      if(pendingSuggestion===controller){
+        el('suggest').disabled=false;
+        if(controller.signal.aborted)t('aiResult','Suggestion cancelled. Try again.');
+      }
+    }
+  };
+  const paired=el('view').value==='auto'?brief.paired:el('view').value==='paired';
+  t('why',el('view').value==='auto'?brief.reason:paired?'Each pair shows the prior week first, then its current counterpart.':'Prior weeks appear first, followed by current weeks.');
+  el('bars').classList.toggle('paired',paired);
   el('bars').replaceChildren();
   const max=Math.max(1,...a.weeks);
   const weekly=a.weeks.map((v,i)=>{
     const label=day(count-2*n+i);
-    const bar=add(el('bars'),'i','',i<n?'':'new');
-    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+
     return [label,v];
   });
+  const order=Array.from({length:2*n},(_,i)=>paired?Math.floor(i/2)+(i%2)*n:i);
+  for(const i of order){
+    const [label,v]=weekly[i];
+    const bar=add(el('bars'),'i','',i<n?'':'new');
+    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+  }
   const change=key==='gains'||key==='losses';
   const peak=key==='peak';
   const rows=peak?weekly.slice(n).sort((x,y)=>y[1]-x[1]):a.ranked.map(r=>[r.name,change?r.delta:r.now]);
@@ -82,6 +120,7 @@ function render(){
   table(['Week starting','Units'],weekly);
 }
 el('ask').onsubmit=e=>{e.preventDefault();render()};
+el('view').onchange=()=>{if(lastPlan){el('q').value=prompts[lastPlan.key];render()}};
 el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
 render();
 

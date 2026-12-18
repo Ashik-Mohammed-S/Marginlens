@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KbsKIarKJpMUcJQmaUo7iAXZEHgwI2eUdXr35OtntL8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AGpmJ8pXoe3oceI2N5gJX+/aPlYZ2bie/KqRIEpLQMo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -9,6 +9,12 @@
 @media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
 .import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
 pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
+.brief{background:#e5efe5;border-left:4px solid #16755d;border-radius:0 12px 12px 0;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere}
+.brief p{margin:5px 0}.brief .choices{margin:12px 0 0}.brief a{font-size:13px;color:#125644;font-weight:600}
+.brief .tag{color:#17644f}.hero select{font-size:13px;padding:5px 8px;background:#164c43;color:white;border-color:#799f96}
+.hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
+.bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
+#aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
 </style></head><body><main>
 <header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
 <h1>Ask about unit sales</h1>
@@ -24,8 +30,17 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
 <section id="answer" aria-live="polite">
-<div id="context"></div><div class="grid">
+<div id="context"></div>
+<div class="brief">
+<div class="tag">Executive summary</div>
+<p id="lead"></p><p id="focus"></p>
+<div class="choices"><a id="exportBrief" download="AnalystAI-summary.txt">Download summary</a>
+<button type="button" id="suggest">Suggest a question with on-device AI</button></div>
+<p role="status" id="aiResult"></p>
+</div><div class="grid">
 <article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
+<div class="line"><span>Weekly units</span><select id="view" aria-label="Chart type"><option value="auto">Recommended</option><option value="timeline">Timeline</option><option value="paired">Paired bars</option></select></div>
+<small id="why"></small>
 <div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
 <div class="legend"><span id="before"></span><span id="after"></span></div></article>
 <article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
@@ -34,8 +49,8 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
-<footer>Local question matching with TF-IDF · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
-Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+<footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
+<a href="https://github.com/Ashik-Mohammed-S/Marginlens/blob/345828ef15b3c7d234f6043be861cfb0b2b75bcb/analystai/AnalystAI.xlsx" rel="noopener noreferrer" target="_blank">Excel dashboard for the demo data</a><br>Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>'use strict';
 const examples = {
   volume: ['how many units sold','total sales volume','compare unit sales','how did sales change','units sold','sales trend'],
@@ -321,6 +336,54 @@ function sqlFor(plan,start,count){
 }
 if(typeof module!=='undefined')module.exports={resolveAsk,sqlFor};
 
+'use strict';
+function retailBrief(a,key,n,weekLabel){
+  const count=x=>x.toLocaleString('en-US');
+  const move=a.delta>0?'rose':a.delta<0?'fell':'held steady';
+  const pct=a.pct===null?'': ' ('+Math.abs(a.pct).toFixed(1)+'%)';
+  const diff=a.delta?' by '+count(Math.abs(a.delta))+' units'+pct:'';
+  const lead='Sales '+move+diff+' from '+count(a.prior)+' to '+count(a.now)+' units.'+
+    (a.prior===0?' The prior period had no sales, so percentage growth is undefined.':'');
+  const top=a.ranked[0];
+  const peak=a.highest===0?'No units sold during the selected period.':
+    'The highest weekly total was '+count(a.highest)+' units '+(a.peaks.length>1?
+      'in '+a.peaks.length+' weeks.':'in the week starting '+weekLabel(a.peaks[0])+'.');
+  const scope=a.rows.length;
+  const improved=a.rows.filter(r=>r.delta>0).length;
+  let focus=peak;
+  if(key==='gains'||key==='losses'){
+    const rising=key==='gains';
+    const verb=rising?'gained':'lost';
+    focus=top?top.name+' ('+top.sku+') '+verb+' '+count(Math.abs(top.delta))+' units, moving from '+
+      count(top.prior)+' to '+count(top.now)+'.':'No product '+verb+' units.';
+    if(scope>1 && top)focus+=' '+a.ranked.length+' of '+scope+' products '+verb+' volume.';
+  }else if(key==='leaders'&&a.now>0){
+    const ties=a.ranked.filter(r=>r.now===top.now).length;
+    focus=ties>1?ties+' products tied at '+count(top.now)+' units each.':
+      top.name+' ('+top.sku+') accounted for '+(100*top.now/a.now).toFixed(1)+'% of units sold.';
+  }else if(key==='volume'&&scope>1){
+    focus=improved+' of '+scope+' products increased sales. '+peak;
+  }
+  const paired=n<=13 && key!=='peak' && key!=='volume';
+  return {lead,focus,paired,move,reason:paired?'Paired bars compare the same week of each period.':
+    'A timeline shows the sequence of weekly totals across both periods.'};
+}
+
+// The model receives only a direction and a known analysis type, never file or prompt text.
+async function suggestReview(model,move,key,signal){
+  if(!model || await model.availability()!=='available')return null;
+  if(signal.aborted)return null;
+  const session=await model.create({signal});
+  try{
+    const prompt='Propose one short question a retail analyst could investigate next. '+
+      'Unit sales '+move+'. Analysis type: '+key+'. Ask about a possible explanation without assuming it is true. '+
+      'Return one question only, no figures, no names, no markdown.';
+    const reply=(await session.prompt(prompt,{signal})).trim();
+    return /^[^<>?\d\r\n]{8,200}\?$/.test(reply)?reply:null;
+  }finally{session.destroy()}
+}
+if(typeof module!=='undefined')module.exports={retailBrief,suggestReview};
+
 const el=id=>document.getElementById(id);
 const fmt=x=>x.toLocaleString('en-US');
 const signed=x=>(x>0?'+':'')+fmt(x);
@@ -337,8 +400,12 @@ for (const [key,question] of Object.entries(prompts)) {
   btn.dataset.key=key;
   btn.onclick=()=>{el('q').value=question;render()};
 }
-let lastPlan=null;
+let lastPlan=null, briefURL, pendingSuggestion;
 function render(){
+  pendingSuggestion?.abort();pendingSuggestion=null;
+  if(briefURL)URL.revokeObjectURL(briefURL);
+  el('aiResult').textContent='';
+  el('suggest').disabled=false;
   const plan=resolveAsk(el('q').value,lastPlan,active,Number(el('period').value));
   const key=plan?.key;
   for(const b of el('chips').children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
@@ -369,14 +436,48 @@ function render(){
   t('total',fmt(a.now)+' units');
   t('comparison',signed(a.delta)+' units '+(a.pct===null?'':'('+signed(Number(a.pct.toFixed(1)))+'%)')+' vs '+fmt(a.prior)+' previously');
   t('before',range(count-2*n,n));t('after',range(count-n,n));
+  const brief=retailBrief(a,key,n,day);
+  t('lead',brief.lead);t('focus',brief.focus);
+  const summary=['AnalystAI retail sales',el('source').textContent,el('context').textContent,
+    prompts[key],range(count-n,n)+' compared with '+range(count-2*n,n),'',brief.lead,brief.focus].join('\n');
+  briefURL=URL.createObjectURL(new Blob([summary],{type:'text/plain;charset=utf-8'}));
+  el('exportBrief').href=briefURL;
+  el('suggest').onclick=async()=>{
+    const controller=new AbortController();
+    pendingSuggestion=controller;
+    el('suggest').disabled=true;
+    t('aiResult','Checking the on-device model…');
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    const unavailable='On-device AI is unavailable. Try comparing a different period or checking the peak week.';
+    try{
+      const q=await suggestReview(globalThis.LanguageModel,brief.move,key,controller.signal);
+      if(!controller.signal.aborted)t('aiResult',q?'AI suggestion — '+q:unavailable);
+    }catch{
+      if(!controller.signal.aborted)t('aiResult',unavailable);
+    }finally{
+      clearTimeout(timeout);
+      if(pendingSuggestion===controller){
+        el('suggest').disabled=false;
+        if(controller.signal.aborted)t('aiResult','Suggestion cancelled. Try again.');
+      }
+    }
+  };
+  const paired=el('view').value==='auto'?brief.paired:el('view').value==='paired';
+  t('why',el('view').value==='auto'?brief.reason:paired?'Each pair shows the prior week first, then its current counterpart.':'Prior weeks appear first, followed by current weeks.');
+  el('bars').classList.toggle('paired',paired);
   el('bars').replaceChildren();
   const max=Math.max(1,...a.weeks);
   const weekly=a.weeks.map((v,i)=>{
     const label=day(count-2*n+i);
-    const bar=add(el('bars'),'i','',i<n?'':'new');
-    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+
     return [label,v];
   });
+  const order=Array.from({length:2*n},(_,i)=>paired?Math.floor(i/2)+(i%2)*n:i);
+  for(const i of order){
+    const [label,v]=weekly[i];
+    const bar=add(el('bars'),'i','',i<n?'':'new');
+    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+  }
   const change=key==='gains'||key==='losses';
   const peak=key==='peak';
   const rows=peak?weekly.slice(n).sort((x,y)=>y[1]-x[1]):a.ranked.map(r=>[r.name,change?r.delta:r.now]);
@@ -405,6 +506,7 @@ function render(){
   table(['Week starting','Units'],weekly);
 }
 el('ask').onsubmit=e=>{e.preventDefault();render()};
+el('view').onchange=()=>{if(lastPlan){el('q').value=prompts[lastPlan.key];render()}};
 el('period').onchange=()=>{el('q').value=prompts[lastPlan?.key||'gains'];render()};
 render();
 

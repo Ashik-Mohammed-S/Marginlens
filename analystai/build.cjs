@@ -3,7 +3,7 @@ const read=file=>fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
 const data=JSON.parse(read('data.json'));
 require('./engine.js').validate(data);
 if(data.length!==20 || data[0].units.length!==52)throw Error('Incomplete demo snapshot');
-const js=read('engine.js')+'\nconst snapshot='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n'+read('import.js')+'\n'+read('questions.js')+'\n'+read('app.js');
+const js=read('engine.js')+'\nconst snapshot='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n'+read('import.js')+'\n'+read('questions.js')+'\n'+read('brief.js')+'\n'+read('app.js');
 if(/<\/script/i.test(js))throw Error('Unexpected script boundary');
 const hash=crypto.createHash('sha256').update(js).digest('base64');
 fs.mkdirSync('dist',{recursive:true});

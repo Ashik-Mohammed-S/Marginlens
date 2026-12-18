@@ -27,12 +27,19 @@ try{
       await el('file').onchange();
     };
     const ask=q=>{el('q').value=q;el('ask').requestSubmit()};
+    check(el('lead').textContent.includes('13,521') && el('focus').textContent.includes('7,296'),'brief');
+    check(el('bars').children.length===8 && el('bars').children[1].className==='new','auto pairing');
+    const initial=el('exportBrief').href;
+    el('view').value='timeline';el('view').onchange();
+    check(el('bars').children[1].className==='' && el('exportBrief').href!==initial,'chart switch');
+    el('view').value='auto';
     ask('What about 8 weeks?');
     check(el('total').textContent==='79,331 units' && el('period').value==='8','compare');
     ask('For SKU 22197');
     check(el('bindings').textContent.includes('22197') && el('statement').textContent.includes(':sku'),'SKU scope');
     ask('Best week?');
     check(el('statement').textContent.includes('GROUP BY week') && el('context').textContent.includes('22197'),'carry scope');
+    check(!el('bars').classList.contains('paired') && el('focus').textContent.includes('weekly'),'timeline');
     ask('DELETE FROM weekly_sales');
     check(el('answer').hidden,'unsafe prompt');
     ask('For all products');
@@ -44,6 +51,7 @@ try{
     const book=s=>new File([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],'sales.xlsx');
     await pickFile(book('${fixture().toString('base64')}'));
     check(el('total').textContent==='26 units' && el('headline').textContent==='Blue & Green','XLSX total');
+    check(el('focus').textContent.includes('Blue & Green') && !el('focus').textContent.includes('Popcorn'),'import summary');
     check(el('dates').textContent.includes('2025') && el('evidence').textContent.includes('Blue & Green'),'dates');
     for(const b of el('chips').children){b.click();check(!el('answer').hidden,'question')}
     await pickFile(book('${fixture(true).toString('base64')}'));
