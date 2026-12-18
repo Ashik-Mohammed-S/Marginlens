@@ -1,5 +1,7 @@
 # AnalystAI · Retail unit sales
 
+[Open the public demo](https://analystai-retail.mohammedsashik57.chatgpt.site/) · [Power BI report](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.pbix) · [Excel dashboard](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx)
+
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
 ## Executive summary and chart selection
@@ -9,6 +11,16 @@ The summary uses the current product scope and comparison window. Download a pla
 Recommended view pairs corresponding weeks for product comparisons up to 13 weeks. Volume, peak and 26-week views use a chronological chart. Switch views without changing the underlying calculation. The Excel link opens the public demo workbook.
 
 The optional on-device follow-up uses the browser LanguageModel API only when already available. It receives the sales direction and analysis type. The app sends no workbook contents or typed questions to a remote model. Treat generated questions as hypotheses. The standard calculations, follow-ups and export work without that API.
+
+## Power BI report
+
+Open [AnalystAI.pbix](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.pbix) in Power BI Desktop. Start with **Sales performance** and select **Product comparison** to see each SKU's contribution. Choose one period length on each page. The default is four weeks. Both pages have independent product filters.
+
+For the 20 products in the historical sample, the four weeks ending 4 December 2011 recorded **46,426 units**, up **13,521 (+41.1%)** from the preceding four weeks. Select eight weeks to compare 79,331 with 67,337 (+17.8%). The longer window shows how much the result depends on the comparison period.
+
+The [editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-PowerBI.zip) includes the report, DAX measures and an embedded Power Query table. Extract the entire archive, open `AnalystAI.pbip` and refresh on first use. The report uses the historical sample independently of files imported into the browser.
+
+Run `python3 powerbi.py` in this directory to rebuild the archive and the generated `report/` directory from data.json. Save edits elsewhere before regenerating. Refresh the rebuilt project in Desktop and use Save As to update the PBIX separately. Run `python3 powerbi.py --check` to compare the project files, check the PBIX model and visual structure, and verify all seven table fields are present by count. Check the displayed totals in Desktop after changes.
 
 ## Excel dashboard
 
@@ -22,9 +34,11 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 ## Run
 
-The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then publishes the HTML as a workflow artifact.
+The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-To rebuild from this directory with Node 24 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location. GitHub Actions packages the tested HTML as an artifact.
+The public demo is hosted separately. To deploy this app at the repository's GitHub Pages root, first confirm that the root is available for AnalystAI. Select GitHub Actions as the Pages source and set the repository variable `ANALYSTAI_PAGES=true`. A push to main affecting AnalystAI or its workflow then deploys the verified dist folder. Pull requests only run checks.
+
+To rebuild from this directory with Node 24 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location.
 
 ## Follow-up questions and SQL
 
