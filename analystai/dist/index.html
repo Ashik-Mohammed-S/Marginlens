@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w6UnT6dYimJ7Jgq1NOm1OXLYDfomGslnmmt6Cu0K6mk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DV6f/lcbylF1WU5UezxoU6LUjTG1dnTS12JMYlPDfqg='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -828,7 +828,6 @@ function drawOverview(){
   if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
   add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
   if(reportUrl)URL.revokeObjectURL(reportUrl);
-  if(reportUrl)URL.revokeObjectURL(reportUrl);
   const markup=executiveBrief(box,current,prior);
   reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));
   el('saveReport').href=reportUrl;
@@ -842,8 +841,7 @@ function executiveBrief(box,current,prior){
   add(main,'h1','AnalystAI · Retail brief');add(main,'p',current+' vs '+prior);
   add(main,'p',active===snapshot?'UCI Online Retail · D. Chen · CC BY 4.0 · https://doi.org/10.24432/C5BW33 · Weekly merchandise units':'Imported weekly sales · '+active.length+' products','muted');
   main.append(box.cloneNode(true));
-  reportUrl=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
-  el('saveReport').href=reportUrl;
+  return '<!doctype html>'+doc.documentElement.outerHTML;
 }
 
 function routeForecast(text){

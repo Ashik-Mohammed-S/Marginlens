@@ -78,7 +78,6 @@ function drawOverview(){
   if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
   add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
   if(reportUrl)URL.revokeObjectURL(reportUrl);
-  if(reportUrl)URL.revokeObjectURL(reportUrl);
   const markup=executiveBrief(box,current,prior);
   reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));
   el('saveReport').href=reportUrl;
@@ -92,8 +91,7 @@ function executiveBrief(box,current,prior){
   add(main,'h1','AnalystAI · Retail brief');add(main,'p',current+' vs '+prior);
   add(main,'p',active===snapshot?'UCI Online Retail · D. Chen · CC BY 4.0 · https://doi.org/10.24432/C5BW33 · Weekly merchandise units':'Imported weekly sales · '+active.length+' products','muted');
   main.append(box.cloneNode(true));
-  reportUrl=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
-  el('saveReport').href=reportUrl;
+  return '<!doctype html>'+doc.documentElement.outerHTML;
 }
 
 function routeForecast(text){
