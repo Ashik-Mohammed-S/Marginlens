@@ -152,3 +152,30 @@ test('AI suggestions require a ready model and accept one question without digit
   assert.equal(await suggestReview(model(question),'rose','volume',signal),question);
   assert.equal(disposed,2);
 });
+
+const {demand}=require('./predict.js');
+test('rolling forecast selection and forward-only training',()=>{
+  const result=demand(data);
+  assert.equal(result.best,3);
+  assert.equal(result.span,8);
+  assert.equal(Math.round(1000*result.wape[4]),391);
+  const changed=structuredClone(data);
+  changed[0].units[51]+=900000;
+  const other=demand(changed);
+  assert.deepEqual(result.validation,other.validation);
+  assert.deepEqual(result.history.at(-1).map(x=>x.values),other.history.at(-1).map(x=>x.values));
+  assert.equal(demand([{units:Array(27).fill(1)}]),null);
+  const zeros=demand([{units:Array(28).fill(0)}]);
+  assert.ok(zeros.wape.every(x=>x===null));
+  assert.ok(zeros.next[0].values.every(x=>x===0));
+});
+test('historical recommendations use distinct supported pairs',()=>{
+  const pairs=require('./basket.json');
+  assert.deepEqual(pairs.map(x=>x.sku),data.map(x=>x.sku));
+  for(const p of pairs){
+    assert.equal(new Set(p.links.map(l=>l[0])).size,3);
+    assert.ok(p.hits<=p.tests&&p.popular<=p.tests);
+    for(const [sku,count,rate,lift] of p.links)
+      assert.ok(sku!==p.sku&&count>=10&&rate>=0&&rate<=100&&lift>0);
+  }
+});

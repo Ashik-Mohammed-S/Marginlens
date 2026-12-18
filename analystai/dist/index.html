@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AGpmJ8pXoe3oceI2N5gJX+/aPlYZ2bie/KqRIEpLQMo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yt9WDT6za4/Zq62/Bs6Inkhdzwm+/FKkMSlCxSh0/NI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -15,9 +15,21 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 .hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
 .bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
 #aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#sections{display:flex;gap:20px;border-bottom:1px solid #ced6cd}
+#sections button{border:0;border-radius:0;padding:15px 0 12px;background:transparent;font-weight:600;font-size:14px;color:#536962;border-bottom:3px solid transparent}
+#sections [aria-pressed=true]{color:#095343;border-color:#137559}
+#planning select{max-width:100%;min-width:0}#planning label{display:block;font-size:13px;margin-bottom:5px;font-weight:650}
+#planning h2{overflow-wrap:anywhere}#planning .hero p{color:#d6f6e5}#planning article{margin-bottom:12px}
+#planning .grid article{margin:0}.score{display:grid;grid-template-columns:minmax(120px,1fr) 28% 58px;align-items:center;gap:8px;margin:13px 0;font-size:14px}
+.score i{background:#c3dbd1;height:9px;display:block;border-radius:8px;overflow:hidden}.score b{display:block;height:100%;background:#16715e}
+#planning .tag{margin-top:4px}#planning .hero .big{margin:10px 0;font-size:clamp(26px,4vw,42px);overflow-wrap:anywhere}
+#planning .choices{margin:12px 0}#planning a{color:#095343;font-weight:600}#planning table{width:100%}
+@media(max-width:540px){#sections{gap:13px}#sections button{font-size:12px}.score{font-size:12px;grid-template-columns:1fr 20% 52px}}
 </style></head><body><main>
 <header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
-<h1>Ask about unit sales</h1>
+<nav id="sections" aria-label="Analysis"><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
+<h1 id="sectionTitle">Ask about unit sales</h1>
 <section class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
 <a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
@@ -26,7 +38,7 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <div role="alert" id="issue"></div></section>
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
-<form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
+<div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
 <section id="answer" aria-live="polite">
@@ -49,7 +61,11 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
-<footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
+</div><section id="planning" hidden aria-label="Planning tools">
+<label for="productChoice">Product</label><select id="productChoice"></select>
+<div id="insights" aria-live="polite"></div>
+<p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
 <a href="https://github.com/Ashik-Mohammed-S/Marginlens/blob/345828ef15b3c7d234f6043be861cfb0b2b75bcb/analystai/AnalystAI.xlsx" rel="noopener noreferrer" target="_blank">Excel dashboard for the demo data</a><br>Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>'use strict';
 const examples = {
@@ -384,6 +400,58 @@ async function suggestReview(model,move,key,signal){
 }
 if(typeof module!=='undefined')module.exports={retailBrief,suggestReview};
 
+'use strict';
+// One pooled ridge fit per forecast origin. Each row is a product-week.
+function demand(items) {
+  const n=items[0].units.length;
+  if(n<28)return null;
+  const avg=(v,t,w)=>v.slice(t-w,t).reduce((a,b)=>a+b,0)/w;
+  const labels=['Last week','4-week mean','8-week mean','13-week mean','Log ridge regression'];
+  const size=6;
+  const gram=Array.from({length:size},(_,i)=>Array.from({length:size+1},(_,j)=>i===j&&i>0?10:0));
+  function solve(){
+    const a=gram.map(row=>row.slice());
+    for(let i=0;i<size;i++){
+      const d=a[i][i];
+      for(let j=i;j<=size;j++)a[i][j]/=d;
+      for(let k=0;k<size;k++)if(k!==i){
+        const f=a[k][i];
+        for(let j=i;j<=size;j++)a[k][j]-=f*a[i][j];
+      }
+    }
+    return a.map(row=>row[size]);
+  }
+  const span=Math.min(8,Math.floor((n-20)/2));
+  const rows=[];
+  for(let t=13;t<=n;t++){
+    const beta=t>=n-2*span?solve():null;
+    const week=[];
+    for(const {units:v} of items){
+      const means=[1,4,8,13].map(w=>avg(v,t,w));
+      const scale=Math.max(1,means[3]);
+      const x=[1,...[...means.slice(0,3),v[t-2],v[t-3]].map(a=>Math.log1p(a/scale))];
+      if(beta){
+        const fit=beta.reduce((s,b,i)=>s+b*x[i],0);
+        week.push({values:[...means,Math.min(1e8,Math.max(0,Math.expm1(fit)*scale))],actual:v[t]});
+      }
+      if(t<n)for(let i=0;i<size;i++){
+        for(let j=0;j<size;j++)gram[i][j]+=x[i]*x[j];
+        gram[i][size]+=x[i]*Math.log1p(v[t]/scale);
+      }
+    }
+    if(beta)rows.push(week);
+  }
+  const errors=weeks=>labels.map((_,m)=>weeks.reduce((s,w)=>s+w.reduce((a,r)=>a+Math.abs(r.actual-r.values[m]),0),0));
+  const validation=errors(rows.slice(0,span));
+  const best=validation.indexOf(Math.min(...validation));
+  const history=rows.slice(span,-1);
+  const actual=history.flat().reduce((s,r)=>s+r.actual,0);
+  return {labels,span,best,history,next:rows.at(-1),validation,
+    wape:errors(history).map(x=>actual?x/actual:null)};
+}
+if(typeof module!=='undefined')module.exports={demand};
+
+const baskets=[{"sku":"85123A","links":[["21733",337,19.7,5.59,"Red Hanging Heart T-Light Holder"],["22804",267,15.6,5.85,"Candleholder Pink Hanging Heart"],["22470",270,15.8,3.3,"Heart Of Wicker Large"]],"tests":390,"hits":172,"popular":120},{"sku":"22423","links":[["22697",406,26,4.57,"Green Regency Teacup And Saucer"],["22699",414,26.6,4.46,"Roses Regency Teacup And Saucer"],["22698",302,19.4,4.62,"Pink Regency Teacup And Saucer"]],"tests":348,"hits":111,"popular":123},{"sku":"85099B","links":[["22386",671,41.4,5.96,"Jumbo Bag Pink Polkadot"],["21931",578,35.6,5.35,"Jumbo Storage Bag Suki"],["22411",546,33.7,5.27,"Jumbo Shopper Vintage Red Paisley"]],"tests":396,"hits":233,"popular":120},{"sku":"47566","links":[["23298",410,27.4,4.22,"Spotty Bunting"],["47566B",187,12.5,5.29,"Tea Time Party Bunting"],["85123A",361,24.1,2.02,"White Hanging Heart T-Light Holder"]],"tests":163,"hits":87,"popular":77},{"sku":"20725","links":[["22384",495,39.5,6.36,"Lunch Bag Pink Polkadot"],["22383",519,41.4,5.75,"Lunch Bag Suki Design"],["20727",488,38.9,5.7,"Lunch Bag  Black Skull."]],"tests":260,"hits":191,"popular":140},{"sku":"84879","links":[["21136",194,18.2,9.39,"Painted Metal Pears Assorted"],["85123A",262,24.6,2.06,"White Hanging Heart T-Light Holder"],["22178",172,16.1,2.77,"Victorian Glass Hanging T-Light"]],"tests":328,"hits":109,"popular":103},{"sku":"22720","links":[["22722",313,29.2,6.45,"Set Of 6 Spice Tins Pantry Design"],["22666",286,26.7,4.61,"Recipe Box Pantry Yellow Design"],["23243",182,17,7.23,"Set Of Tea Coffee Sugar Tins Pantry"]],"tests":286,"hits":169,"popular":153},{"sku":"21212","links":[["84991",358,34.3,7.47,"60 Teatime Fairy Cake Cases"],["21213",292,28,7.76,"Pack Of 72 Skull Cake Cases"],["21977",333,31.9,6.67,"Pack Of 60 Pink Paisley Cake Cases"]],"tests":226,"hits":135,"popular":103},{"sku":"22383","links":[["20725",519,50.3,5.75,"Lunch Bag Red Retrospot"],["20728",443,43,6.73,"Lunch Bag Cars Blue"],["20727",453,43.9,6.43,"Lunch Bag  Black Skull."]],"tests":217,"hits":174,"popular":111},{"sku":"22457","links":[["22456",159,16.4,6.19,"Natural Slate Chalkboard Large"],["22488",141,14.6,6.48,"Natural Slate Rectangle Chalkboard"],["22469",232,24,3.83,"Heart Of Wicker Small"]],"tests":233,"hits":92,"popular":115},{"sku":"22386","links":[["85099B",671,67.6,5.96,"Jumbo Bag Red Retrospot"],["21931",429,43.2,6.49,"Jumbo Storage Bag Suki"],["20712",356,35.9,7.5,"Jumbo Bag Woodland Animals"]],"tests":197,"hits":149,"popular":149},{"sku":"21931","links":[["22411",438,46,7.19,"Jumbo Shopper Vintage Red Paisley"],["85099B",578,60.7,5.35,"Jumbo Bag Red Retrospot"],["20712",374,39.2,8.2,"Jumbo Bag Woodland Animals"]],"tests":190,"hits":142,"popular":137},{"sku":"22197","links":[["85099B",298,31.2,2.75,"Jumbo Bag Red Retrospot"],["21992",129,13.5,5.62,"Vintage Paisley Stationery Set"],["21935",137,14.4,5.28,"Suki  Shoulder Bag"]],"tests":365,"hits":105,"popular":164},{"sku":"22469","links":[["22470",393,43.9,9.16,"Heart Of Wicker Large"],["22457",232,25.9,3.83,"Natural Slate Heart Chalkboard"],["85123A",306,34.2,2.86,"White Hanging Heart T-Light Holder"]],"tests":251,"hits":123,"popular":100},{"sku":"20727","links":[["22384",444,45.4,7.32,"Lunch Bag Pink Polkadot"],["22383",453,46.4,6.43,"Lunch Bag Suki Design"],["20725",488,49.9,5.7,"Lunch Bag Red Retrospot"]],"tests":253,"hits":181,"popular":121},{"sku":"22411","links":[["21931",438,47.9,7.19,"Jumbo Storage Bag Suki"],["85099B",546,59.7,5.27,"Jumbo Bag Red Retrospot"],["21929",343,37.5,7.61,"Jumbo Bag Pink Vintage Paisley"]],"tests":208,"hits":134,"popular":140},{"sku":"22960","links":[["22961",355,40.2,6.35,"Jam Making Set Printed"],["22720",288,32.6,4.35,"Set Of 3 Cake Tins Pantry Design"],["22666",240,27.2,4.7,"Recipe Box Pantry Yellow Design"]],"tests":196,"hits":122,"popular":104},{"sku":"22961","links":[["22960",355,39.2,6.35,"Jam Making Set With Jars"],["22666",223,24.6,4.26,"Recipe Box Pantry Yellow Design"],["22720",251,27.7,3.7,"Set Of 3 Cake Tins Pantry Design"]],"tests":191,"hits":123,"popular":112},{"sku":"82482","links":[["82494L",361,42,9.26,"Wooden Frame Antique White"],["82486",160,18.6,5.9,"3 Drawer Antique White Wood Cabinet"],["82483",144,16.7,6.4,"Wood 2 Drawer Cabinet White Finish"]],"tests":198,"hits":128,"popular":96},{"sku":"20728","links":[["22384",422,46.2,7.44,"Lunch Bag Pink Polkadot"],["22383",443,48.5,6.73,"Lunch Bag Suki Design"],["20727",414,45.3,6.64,"Lunch Bag  Black Skull."]],"tests":201,"hits":138,"popular":97}];
 const el=id=>document.getElementById(id);
 const fmt=x=>x.toLocaleString('en-US');
 const signed=x=>(x>0?'+':'')+fmt(x);
@@ -513,7 +581,7 @@ render();
 const demoLabel=el('source').textContent;
 function activate(items,start,label){
   validate(items);
-  active=items;origin=start;lastPlan=null;
+  active=items;origin=start;lastPlan=null;fit=null;openPanel(tab);
   el('source').textContent=label;
   el('reset').hidden=items===snapshot;
   const count=items[0].units.length;
@@ -550,4 +618,88 @@ for(let w=0;w<8;w++){
   sampleRows.push(date+',A1,Notebook,'+(10+w),date+',B2,Pen,'+(15-w));
 }
 el('sample').href=URL.createObjectURL(new Blob([sampleRows.join('\r\n')],{type:'text/csv'}));
+
+const panels=[...el('sections').children], choice=el('productChoice'), insights=el('insights');
+let tab=0, fit=null, model=0;
+const percent=v=>v===null?'N/A':(100*v).toFixed(1)+'%';
+const quantity=v=>fmt(Math.round(v));
+function openPanel(index){
+  tab=index;
+  panels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)));
+  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together'][index];
+  el('sales').hidden=index!==0;
+  el('period').hidden=index!==0;
+  el('planning').hidden=index===0;
+  el('forecastLink').hidden=index!==1||active!==snapshot;
+  choice.replaceChildren();insights.replaceChildren();
+  const allowed=index===1?active[0].units.length>=28:index===2&&active===snapshot;
+  choice.hidden=choice.labels[0].hidden=!allowed;
+  if(!index)return;
+  if(!allowed){
+    add(insights,'p',index===1?'Forecasting needs at least 28 complete weeks. Import a longer history or restore the demo.':'Weekly sales do not identify shared baskets. Restore the demo to explore historical product pairs.');
+    return;
+  }
+  if(index===1){
+    fit=demand(active);model=fit.best;
+    add(choice,'option','All products').value='-1';
+  }
+  active.forEach((p,i)=>add(choice,'option',p.name+' · '+p.sku).value=String(i));
+  drawInsights();
+}
+function drawInsights(){
+  const index=Number(choice.value);
+  insights.replaceChildren();
+  if(tab===2){
+    const item=baskets[index];
+    add(insights,'p','Ranked by basket similarity in the first 44 weeks. A higher lift means the pair appeared together more often than expected from their separate frequencies.','muted');
+    for(const [sku,count,rate,lift,name] of item.links){
+      const card=add(insights,'article');
+      add(card,'div','SKU '+sku,'tag');add(card,'h2',name);
+      add(card,'p',fmt(count)+' shared baskets · '+rate.toFixed(1)+'% of baskets containing the selected product · '+lift.toFixed(2)+'× lift');
+    }
+    add(insights,'p',item.tests?'Across '+fmt(item.tests)+' eligible baskets in the last eight weeks, at least one suggestion appeared in '+percent(item.hits/item.tests)+' of baskets. The three most popular alternatives scored '+percent(item.popular/item.tests)+'.':'No eligible test baskets for this product.');
+    add(insights,'small','Only baskets with at least one other product count. Co-purchase does not establish incremental sales.');
+    return;
+  }
+  const n=active[0].units.length;
+  const scope=week=>index<0?week:[week[index]];
+  const total=(week,m)=>scope(week).reduce((sum,r)=>sum+(m===-1?r.actual:r.values[m]),0);
+  const actual=fit.history.reduce((s,w)=>s+total(w,-1),0);
+  const error=m=>actual?fit.history.reduce((s,w)=>s+scope(w).reduce((a,r)=>a+Math.abs(r.values[m]-r.actual),0),0)/actual:null;
+  const grid=add(insights,'div','','grid'),hero=add(grid,'article','','hero');
+  add(hero,'div','Week of '+day(n),'tag');
+  add(hero,'div',quantity(total(fit.next,model))+' units','big');
+  add(hero,'p',fit.labels[model]+(model===fit.best?' · Validation winner across all products':' · Alternative scenario'));
+  const rate=error(model);
+  add(hero,'small',rate===null?'No sales in the evaluation period. Error percentage is undefined.':percent(rate)+' weighted absolute error'+(rate>.3?' · Review before use':''));
+  const card=add(grid,'article');
+  add(card,'h2','Compare forecast errors');
+  add(card,'small','Last '+fit.span+' weeks · Lower is better');
+  fit.labels.forEach((name,i)=>{
+    const row=add(card,'div','','score'),v=error(i);
+    add(row,'span',name);const track=add(row,'i');
+    add(track,'b').style.width=Math.min(100,(v||0)*100)+'%';
+    add(row,'span',percent(v));
+  });
+  const controls=add(insights,'div','','choices');
+  fit.labels.forEach((name,i)=>{
+    const button=add(controls,'button',name);
+    button.setAttribute('aria-pressed',String(i===model));
+    button.onclick=()=>{model=i;drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
+  });
+  const evidence=add(insights,'article');
+  add(evidence,'h2','Forecast vs actual');
+  const table=add(add(evidence,'div','','scroll'),'table');
+  const head=add(add(table,'thead'),'tr');
+  for(const name of ['Week starting','Forecast','Actual','Forecast − actual'])add(head,'th',name);
+  const body=add(table,'tbody');
+  fit.history.forEach((week,i)=>{
+    const tr=add(body,'tr'),p=total(week,model),a=total(week,-1);
+    for(const value of [day(n-fit.span+i),quantity(p),fmt(a),signed(Math.round(p)-a)])add(tr,'td',value);
+  });
+  add(evidence,'small','Each forecast uses only earlier weeks. Model selection uses the preceding '+fit.span+' weeks across all products. Error sums absolute product-level misses and divides by actual units. Values are rounded for display.');
+  add(insights,'p','Log ridge regression learns from prior sales across products. These historical comparisons are exploratory. The selected period in Sales analysis does not change this forecast.','muted');
+}
+panels.forEach((btn,i)=>btn.onclick=()=>openPanel(i));
+choice.onchange=drawInsights;
 </script></body></html>

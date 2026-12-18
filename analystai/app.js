@@ -127,7 +127,7 @@ render();
 const demoLabel=el('source').textContent;
 function activate(items,start,label){
   validate(items);
-  active=items;origin=start;lastPlan=null;
+  active=items;origin=start;lastPlan=null;fit=null;openPanel(tab);
   el('source').textContent=label;
   el('reset').hidden=items===snapshot;
   const count=items[0].units.length;

@@ -4,6 +4,18 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Forecast and basket recommendations in the browser
+
+Choose **Forecast** to compare five one-week estimates, switch products and inspect weekly misses. For the historical demo, the 13-week mean won the validation period and predicts 9,496 units for the week of 5 December 2011. Log ridge regression estimates 10,049 units. The Power BI snapshot below follows the original moving-average selection.
+
+The pooled ridge model fits log(1 + units / scale) against similarly transformed lags 1–3 and four- and eight-week means. Scale is the trailing 13-week mean with a floor of one. The intercept is unpenalized and the ridge penalty is 10. The browser refits from prior rows before each prediction and clips output to the supported unit range. Selection minimizes total validation absolute error across products. For 28–35 weeks of history each evaluation window uses floor((weeks − 20) / 2) weeks. Longer inputs use eight weeks per window.
+
+Log ridge achieved 39.1% WAPE against 41.2% for the validation winner on the last eight demo weeks. These weeks were reviewed during model development. This comparison is exploratory and needs fresh observations before changing the default.
+
+Choose **Bought together** for three suggestions per sample product. [RetailIQ basket aggregates](https://github.com/Ashik-Mohammed-S/Marginlens/blob/8a116fcc3514dfa01d4346bf990f16c955040643/retailiq/summary.json) cover 44 training weeks. Candidates appeared together at least ten times and are ranked by cosine similarity of basket membership. Lift divides the conditional purchase rate by the suggested product's overall basket frequency. Across 5,097 eligible product–basket cases in the remaining eight weeks, the top three matched another item in 2,818 cases (55.3%), versus 2,385 (46.8%) for popularity. One basket can contribute multiple cases. These matches do not measure incremental sales.
+
+Imported weekly sales support forecasts from 28 weeks. Basket suggestions are hidden for imports because weekly totals contain no transaction IDs. All calculations run in the tab.
+
 ## Forecasting and stock planning
 
 [Open the Power BI forecast](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.pbix) · [Download the editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.zip)

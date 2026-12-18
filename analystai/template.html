@@ -15,9 +15,21 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 .hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
 .bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
 #aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#sections{display:flex;gap:20px;border-bottom:1px solid #ced6cd}
+#sections button{border:0;border-radius:0;padding:15px 0 12px;background:transparent;font-weight:600;font-size:14px;color:#536962;border-bottom:3px solid transparent}
+#sections [aria-pressed=true]{color:#095343;border-color:#137559}
+#planning select{max-width:100%;min-width:0}#planning label{display:block;font-size:13px;margin-bottom:5px;font-weight:650}
+#planning h2{overflow-wrap:anywhere}#planning .hero p{color:#d6f6e5}#planning article{margin-bottom:12px}
+#planning .grid article{margin:0}.score{display:grid;grid-template-columns:minmax(120px,1fr) 28% 58px;align-items:center;gap:8px;margin:13px 0;font-size:14px}
+.score i{background:#c3dbd1;height:9px;display:block;border-radius:8px;overflow:hidden}.score b{display:block;height:100%;background:#16715e}
+#planning .tag{margin-top:4px}#planning .hero .big{margin:10px 0;font-size:clamp(26px,4vw,42px);overflow-wrap:anywhere}
+#planning .choices{margin:12px 0}#planning a{color:#095343;font-weight:600}#planning table{width:100%}
+@media(max-width:540px){#sections{gap:13px}#sections button{font-size:12px}.score{font-size:12px;grid-template-columns:1fr 20% 52px}}
 </style></head><body><main>
 <header><strong>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small></header>
-<h1>Ask about unit sales</h1>
+<nav id="sections" aria-label="Analysis"><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
+<h1 id="sectionTitle">Ask about unit sales</h1>
 <section class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
 <a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
@@ -26,7 +38,7 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <div role="alert" id="issue"></div></section>
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
-<form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
+<div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
 <section id="answer" aria-live="polite">
@@ -49,6 +61,10 @@ pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10
 <details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
 <details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
 </section>
-<footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
+</div><section id="planning" hidden aria-label="Planning tools">
+<label for="productChoice">Product</label><select id="productChoice"></select>
+<div id="insights" aria-live="polite"></div>
+<p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Choose the period above. Only unit counts are available.<br>
 <a href="https://github.com/Ashik-Mohammed-S/Marginlens/blob/345828ef15b3c7d234f6043be861cfb0b2b75bcb/analystai/AnalystAI.xlsx" rel="noopener noreferrer" target="_blank">Excel dashboard for the demo data</a><br>Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>CODE</script></body></html>

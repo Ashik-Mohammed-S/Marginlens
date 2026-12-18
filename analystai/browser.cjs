@@ -29,6 +29,15 @@ try{
     const ask=q=>{el('q').value=q;el('ask').requestSubmit()};
     check(el('lead').textContent.includes('13,521') && el('focus').textContent.includes('7,296'),'brief');
     check(el('bars').children.length===8 && el('bars').children[1].className==='new','auto pairing');
+    panels[1].click();
+    check(insights.textContent.includes('9,496 units')&&insights.querySelectorAll('tbody tr').length===8,'forecast');
+    insights.querySelectorAll('button')[4].click();
+    check(insights.textContent.includes('39.1% weighted'),'ridge');
+    choice.value='0';choice.onchange();
+    check(!insights.textContent.includes('9,496 units'),'product forecast');
+    panels[2].click();
+    check(insights.textContent.includes('337 shared baskets')&&insights.querySelectorAll('article').length===3,'pairs');
+    panels[0].click();
     const initial=el('exportBrief').href;
     el('view').value='timeline';el('view').onchange();
     check(el('bars').children[1].className==='' && el('exportBrief').href!==initial,'chart switch');
@@ -46,6 +55,11 @@ try{
     check(!el('answer').hidden && !el('statement').textContent.includes(':sku'),'reset scope');
     el('period').value='26';
     await pickFile(new File([sampleRows.join('\\n')],'template.csv'));
+    panels[2].click();
+    check(choice.hidden&&!insights.textContent.includes('337 shared baskets'),'no demo pairs on imports');
+    panels[1].click();
+    check(insights.textContent.includes('28 complete weeks'),'short history');
+    panels[0].click();
     check(el('total').textContent==='100 units' && el('period').value==='4','CSV total');
     check(el('period').options[1].disabled && el('bars').children.length===8,'time scope');
     const book=s=>new File([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],'sales.xlsx');
