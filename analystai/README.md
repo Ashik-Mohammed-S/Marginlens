@@ -1,0 +1,121 @@
+# AnalystAI · Retail unit sales
+
+[Open the public demo](https://analystai-retail.mohammedsashik57.chatgpt.site/) · [Power BI report](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.pbix) · [Excel dashboard](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx)
+
+Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
+
+## Executive overview and forecast questions
+
+Open **Overview** to compare the latest 4, 8, 13 or 26 weeks against the previous equal period. The line chart aligns weeks within each period. The five largest absolute changes include both gains and losses. Select **Download brief** to save an offline HTML report with the current comparison, recommendations and forecast review flag. Open the file in a browser to print or save as PDF. The report contains product names and sales figures. Review imported data before sharing.
+
+In **Sales analysis**, try “Forecast next week for SKU 22197”. In **Forecast**, follow with “Use ridge”, “How accurate is it?” or “For all products”. The forecast supports one week ahead, uses the full available history and keeps the current product and model between follow-ups. These are predefined question patterns. Imports clear the previous selection. Use **Import data** to access the template and restore the demo.
+
+## Forecast and basket recommendations in the browser
+
+Choose **Forecast** to compare five one-week estimates, switch products and inspect weekly misses. For the historical demo, the 13-week mean won the validation period and predicts 9,496 units for the week of 5 December 2011. Log ridge regression estimates 10,049 units. The Power BI snapshot below follows the original moving-average selection.
+
+The pooled ridge model fits log(1 + units / scale) against similarly transformed lags 1–3 and four- and eight-week means. Scale is the trailing 13-week mean with a floor of one. The intercept is unpenalized and the ridge penalty is 10. The browser refits from prior rows before each prediction and clips output to the supported unit range. Selection minimizes total validation absolute error across products. For 28–35 weeks of history each evaluation window uses floor((weeks − 20) / 2) weeks. Longer inputs use eight weeks per window.
+
+Log ridge achieved 39.1% WAPE against 41.2% for the validation winner on the last eight demo weeks. These weeks were reviewed during model development. This comparison is exploratory and needs fresh observations before changing the default.
+
+Choose **Bought together** for three suggestions per sample product. [RetailIQ basket aggregates](https://github.com/Ashik-Mohammed-S/Marginlens/blob/8a116fcc3514dfa01d4346bf990f16c955040643/retailiq/summary.json) cover 44 training weeks. Candidates appeared together at least ten times and are ranked by cosine similarity of basket membership. Lift divides the conditional purchase rate by the suggested product's overall basket frequency. Across 5,097 eligible product–basket cases in the remaining eight weeks, the top three matched another item in 2,818 cases (55.3%), versus 2,385 (46.8%) for popularity. One basket can contribute multiple cases. These matches do not measure incremental sales.
+
+Imported weekly sales support forecasts from 28 weeks. Basket suggestions are hidden for imports because weekly totals contain no transaction IDs. All calculations run in the tab.
+
+## Forecasting and stock planning
+
+[Open the Power BI forecast](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.pbix) · [Download the editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Forecast.zip)
+
+**What would a buyer have expected before each week began?** The selected model predicted 69,909 units across eight weeks. Actual sales reached 79,331. The shortfall of 9,422 units warrants a review before purchasing. These are historical estimates for 20 products. The report does not send orders.
+
+| Forecast | Validation WAPE | Final eight weeks WAPE |
+| --- | ---: | ---: |
+| Previous week | 50.6% | 49.7% |
+| Four-week mean | 45.8% | 40.4% |
+| Eight-week mean | 41.6% | 39.7% |
+| **13-week mean** | **40.9%** | **41.2%** |
+
+The first 36 weeks define the product cohort. Weeks 37–44 select a single averaging window by minimum total absolute error. Each forecast uses only prior observations, including earlier actuals as the test progresses. The eight-week mean performed best in weeks 45–52, a result only visible after selection. WAPE divides total absolute error across product-weeks by total actual units. MAE averages absolute error in units. Bias sums forecast minus actual units.
+
+In **Forecast vs actual**, filter by product and inspect the weekly line chart and product errors. In **Stock scenario**, select the assumed inventory position per SKU. The same assumption applies to every selected product. A 200-unit assumption gives a combined simulated order of 12,933 units for the week of 5 December 2011. Clear the selection to leave order quantities blank.
+
+The one-week target rounds up forecast plus a buffer. The buffer uses the nonnegative part of each product's nearest-rank 90th percentile of actual minus forecast over the last 16 weeks. This is a planning heuristic with limited history. Each order is the greater of zero and target minus inventory position. Actual stock, supplier constraints, promotions and lead times are unavailable.
+
+### Refresh and monitoring
+
+GitHub Actions rebuilds the forecast on relevant pushes and pull requests. The Monday schedule runs on the default branch after merge. The source is the committed historical sample plus any complete public weekly observations appended to `weekly.csv` in this directory. Use the header `Monday,SKU,Units` and one row per existing SKU per week, starting 2011-12-05 in chronological order. Only use public data in this repository. With no new rows, the sample stays unchanged. Browser uploads are separate.
+
+Run `python3 -m unittest -v test_forecast`, `python3 forecast.py` and `python3 forecast_report.py` from this directory. CI reports validation and holdout metrics and flags WAPE above 30%, undefined WAPE or MAE worse than the previous-week benchmark. The 30% limit is a demo review threshold. Invalid weekly data fails the build.
+
+Download the workflow artifact for refreshed CSVs, metrics and the regenerated project ZIP. Extract the ZIP separately, open AnalystAI.pbip in Power BI Desktop and select Refresh now. The PBIX is a saved sample snapshot. To replace it, save the refreshed project as AnalystAI-Forecast.pbix and verify both pages. The workflow leaves committed files unchanged.
+
+## Executive summary and chart selection
+
+The summary uses the current product scope and comparison window. Download a plain text brief with the periods, totals and selected finding. A zero baseline has no percentage change. Unit changes describe the data and do not establish causes.
+
+Recommended view pairs corresponding weeks for product comparisons up to 13 weeks. Volume, peak and 26-week views use a chronological chart. Switch views without changing the underlying calculation. The Excel link opens the public demo workbook.
+
+The optional on-device follow-up uses the browser LanguageModel API only when already available. It receives the sales direction and analysis type. The app sends no workbook contents or typed questions to a remote model. Treat generated questions as hypotheses. The standard calculations, follow-ups and export work without that API.
+
+## Power BI report
+
+Open [AnalystAI.pbix](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.pbix) in Power BI Desktop. Start with **Sales performance** and select **Product comparison** to see each SKU's contribution. Choose one period length on each page. The default is four weeks. Both pages have independent product filters.
+
+For the 20 products in the historical sample, the four weeks ending 4 December 2011 recorded **46,426 units**, up **13,521 (+41.1%)** from the preceding four weeks. Select eight weeks to compare 79,331 with 67,337 (+17.8%). The longer window shows how much the result depends on the comparison period.
+
+The [editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-PowerBI.zip) includes the report, DAX measures and an embedded Power Query table. Extract the entire archive, open `AnalystAI.pbip` and refresh on first use. The report uses the historical sample independently of files imported into the browser.
+
+Run `python3 powerbi.py` in this directory to rebuild the archive and the generated `report/` directory from data.json. Save edits elsewhere before regenerating. Refresh the rebuilt project in Desktop and use Save As to update the PBIX separately. Run `python3 powerbi.py --check` to compare the project files, check the PBIX model and visual structure, and verify all seven table fields are present by count. Check the displayed totals in Desktop after changes.
+
+## Excel dashboard
+
+[Download AnalystAI.xlsx](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx) or [browse the workbook](AnalystAI.xlsx). The Excel file opens independently of the web app. It contains the public demo data only.
+
+![Excel dashboard with sales trend and unit changes](Dashboard.png)
+
+Select 4, 8, 13 or 26 weeks in Dashboard C5. The two equal periods end on 4 December 2011. The comparison chart and the top and bottom three changes follow the selection. The trend chart always shows the final 13 weeks. Products shows the complete ranking. Sales contains the editable 52 × 20 matrix. Use the existing SKU order and enter whole nonnegative unit counts. An upload in the web app does not modify this file.
+
+Run `python3 check_excel.py` from this folder to check the saved release against data.json using the Python standard library. The optional dashboard.mjs authoring script needs a runtime with @oai/artifact-tool. Run `node dashboard.mjs` then `python3 finish_excel.py outputs/analystai/AnalystAI.xlsx` to generate a fresh copy and populate chart caches. No authoring libraries are required to use the workbook.
+
+## Run
+
+The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
+
+The public demo is hosted separately. To deploy this app at the repository's GitHub Pages root, first confirm that the root is available for AnalystAI. Select GitHub Actions as the Pages source and set the repository variable `ANALYSTAI_PAGES=true`. A push to main affecting AnalystAI or its workflow then deploys the verified dist folder. Pull requests only run checks.
+
+To rebuild from this directory with Node 24 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location.
+
+## Follow-up questions and SQL
+
+Ask “What drove growth?” then “What about 8 weeks?” then “For SKU 22197”. Ask “Best week?” to retain that product or “For all products” to reset scope. Changing datasets clears context. Scope is visible above the result. Invalid prompts leave the last valid scope in place.
+
+**View read-only SQL** shows a parameterized SQLite statement and bindings for the current question. The table is weekly_sales(week TEXT, sku TEXT, product TEXT, units INTEGER) with ISO Monday dates. The UI computes the equivalent result in memory with no database connection. The optional Node runner executes the exact generated statement against the demo in an isolated SQLite database with query_only enabled after loading values.
+
+Run `node sqlite.cjs "Best week for the last 8 weeks"` or `node sqlite.cjs "Top products by units"`. Arbitrary SQL input is unsupported. The test suite compares SQL results to browser calculations across five question types, four windows and two SKU scopes. The demo and source are public. Imported files and question history are not sent to GitHub.
+
+## Bring your own weekly sales
+
+Download the CSV template from the dashboard. Save as UTF-8 CSV or a standard single-sheet XLSX workbook, then choose **Import CSV or Excel**. Files are processed in browser memory. Restore demo switches back to the original data. Failed imports leave the prior dashboard active.
+
+| Week | SKU | Product | Units |
+| --- | --- | --- | ---: |
+| 2025-01-06 | A1 | Notebook | 10 |
+| 2025-01-06 | B2 | Pen | 15 |
+
+Supply one row per SKU per Monday across 8–52 consecutive weeks. Use 1–100 distinct SKUs, consistent names and nonnegative integer counts up to 100 million per row. Enter zero only for confirmed zero sales. SKU codes are case-sensitive letters, digits, dots, hyphens or underscores. Store leading-zero codes as text. Dates must be ISO YYYY-MM-DD or native whole Excel dates using the 1900 system. Only windows with two complete periods are available.
+
+The local reader is for this four-column template, not arbitrary workbooks. Limit 2 MiB per file, 4 MB per expanded XML part, 12 MB total and 128 ZIP entries. No formulas, macros, encrypted files or external workbook links. Copy values to a fresh template or export CSV for unsupported formats. Hidden and filtered rows are included. Numeric cell formatting is ignored.
+
+## Example analysis
+
+Choose the last four weeks and ask “What drove growth?” Across the selected products, 7 Nov–4 Dec 2011 recorded 46,426 units versus 32,905 in the preceding four weeks (+41.1%). Popcorn Holder (22197) rose from 5,979 to 13,275 units, contributing 7,296 of the 13,521 net increase. Check order concentration before increasing replenishment. These aggregates cannot distinguish a bulk order from broad demand.
+
+## Boundaries
+
+A small TF-IDF cosine matcher routes English prompts to five calculations (volume, leaders, unit gains, unit losses and peak week). Unknown vocabulary, weak matches and close ties trigger clarification. Matching can still misinterpret phrasing. Check the displayed interpretation and evidence. Select 4, 8, 13 or 26 weeks using the control. Demo comparisons end on 4 Dec 2011. Imports end on the Sunday of the final supplied week. No generative model, free-form SQL, revenue, forecasts or causal inference. Rankings show up to five results with SKU order breaking product ties and chronological order breaking week ties. Peak dates include ties.
+
+## Data and reproducibility
+
+[D. Chen, Online Retail, UCI Machine Learning Repository](https://doi.org/10.24432/C5BW33), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted from the [RetailIQ snapshot](https://github.com/Ashik-Mohammed-S/Marginlens/blob/8a116fcc3514dfa01d4346bf990f16c955040643/retailiq/summary.json) by projecting items to sku, name and units. The upstream pipeline filters cancellations, nonpositive quantities, free items and non-merchandise, then aggregates 52 Monday–Sunday weeks starting 6 Dec 2010. The 20 products were selected by distinct basket frequency in the first 36 weeks. Findings describe this cohort only. No customer identifiers.
+
+The test suite pins the normalized input checksum. The build escapes embedded data and pins the script hash in a restrictive content security policy. Question text stays in memory. External attribution links open only on click.

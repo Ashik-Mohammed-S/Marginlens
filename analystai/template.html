@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HASH'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Retail intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:12px 0}article,details{border:1px solid #d8dfd7;border-radius:16px;background:white;padding:22px;min-width:0}.hero{background:#103c35;color:white}.hero small{color:#b8d6c8}.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.big{font-size:42px;letter-spacing:-2px;font-weight:650}.bars{display:flex;align-items:end;height:135px;gap:3px;border-bottom:1px solid #68847c;margin-top:12px}.bars i{flex:1;background:#648f85;border-radius:3px 3px 0 0}.bars .new{background:#b6ef9c}.legend{font-size:12px;margin-top:10px;gap:16px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#648f85;margin-right:5px}.legend span+span:before{background:#b6ef9c}.item{margin:16px 0;font-size:14px}.item b{white-space:nowrap}.track{margin-top:6px;background:#eef2ee;border-radius:5px}.track div{height:7px;border-radius:5px;background:#218568}.track .down{background:#bc573c}details{margin:14px 0;padding:16px 20px}summary{font-weight:600}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid #dde4dd}th:first-child,td:first-child{text-align:left}footer{margin-top:22px}#error{color:#963418}select{font-size:14px}a{color:inherit}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
+.import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
+pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
+.brief{background:#e5efe5;border-left:4px solid #16755d;border-radius:0 12px 12px 0;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere}
+.brief p{margin:5px 0}.brief .choices{margin:12px 0 0}.brief a{font-size:13px;color:#125644;font-weight:600}
+.brief .tag{color:#17644f}.hero select{font-size:13px;padding:5px 8px;background:#164c43;color:white;border-color:#799f96}
+.hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
+.bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
+#aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#sections{display:flex;gap:20px;border-bottom:1px solid #ced6cd}
+#sections button{border:0;border-radius:0;padding:15px 0 12px;background:transparent;font-weight:600;font-size:14px;color:#536962;border-bottom:3px solid transparent}
+#sections [aria-pressed=true]{color:#095343;border-color:#137559}
+#planning select{max-width:100%;min-width:0}#planning label{display:block;font-size:13px;margin-bottom:5px;font-weight:650}
+#planning h2{overflow-wrap:anywhere}#planning .hero p{color:#d6f6e5}#planning article{margin-bottom:12px}
+#planning .grid article{margin:0}.score{display:grid;grid-template-columns:minmax(120px,1fr) 28% 58px;align-items:center;gap:8px;margin:13px 0;font-size:14px}
+.score i{background:#c3dbd1;height:9px;display:block;border-radius:8px;overflow:hidden}.score b{display:block;height:100%;background:#16715e}
+#planning .tag{margin-top:4px}#planning .hero .big{margin:10px 0;font-size:clamp(26px,4vw,42px);overflow-wrap:anywhere}
+#planning .choices{margin:12px 0}#planning a{color:#095343;font-weight:600}#planning table{width:100%}
+@media(max-width:540px){#sections{gap:13px}#sections button{font-size:12px}.score{font-size:12px;grid-template-columns:1fr 20% 52px}}
+body{background:#f3f6f5;font-variant-numeric:tabular-nums}main{max-width:1240px}header{padding:18px 0;border:0}header strong{display:flex;align-items:center}header svg{margin-right:10px}header button,#saveReport{font-size:14px;font-weight:600;white-space:nowrap}#saveReport{padding:11px 17px;color:white;background:#105949;border-radius:9px;text-decoration:none}
+#sections{gap:28px}#sections button{padding-top:8px}#sections button:first-child{order:0}
+h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wrap:wrap}.scope{margin-bottom:15px}.scope p{margin:0}
+#overview{overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#overview article{border-radius:14px;box-shadow:0 3px 8px #13342904}
+.kpis article{padding:17px 19px}.kpis .big{font-size:clamp(24px,3vw,34px);letter-spacing:-1.3px;margin:3px 0}.kpis article:first-child{background:#103c35;color:white;border-color:#103c35}.kpis article:first-child small{color:#d9efe7}
+#overview .grid{grid-template-columns:1.45fr 1fr;gap:14px;margin:14px 0}#overview h2{font-size:19px;margin:0 0 6px}
+#overview svg{width:100%;display:block;margin:12px auto 0}#overview .item{margin:13px 0 0}
+#overview .legend span:before{background:#91a8a2}#overview .legend span+span:before{background:#08795b}
+#overview .notes{border-left:4px solid #208367}#overview .notes p:last-child{margin-bottom:0}.rise{color:#08654b}.fall{color:#ad422f}
+#plannerAsk{margin:15px 0 8px}#reply{font-size:15px;line-height:1.6;overflow-wrap:anywhere}#reply:empty{display:none}
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:18px 0;font-size:14px;font-weight:600}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpis article{padding:13px}#overview .grid{grid-template-columns:1fr}#sections{gap:0;justify-content:space-between}#sections button{font-size:12px}#overview article{padding:14px}.titleLine{margin:17px 0 12px}#saveReport{padding:8px 12px;font-size:13px}#overview .tag{letter-spacing:.7px;font-size:10px}#plannerAsk input{font-size:14px}header small{display:none}.scope{gap:8px}}
+@media print{body{background:white}article{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103c35"/><path d="M8 25V17M17 25V10M26 25V5" stroke="#b6ef9c" stroke-width="4"/></svg>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small><button id="toggleData" aria-expanded="false" aria-controls="importBox">Import data</button></header>
+<nav id="sections" aria-label="Analysis"><button aria-pressed="false" data-overview>Overview</button><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
+<div class="line titleLine"><h1 id="sectionTitle">Executive overview</h1><a id="saveReport" download="AnalystAI-brief.html">Download brief ↓</a></div>
+<section id="importBox" hidden class="import" aria-label="Data source">
+<div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
+<a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
+<small>Week (Monday) · SKU · Product · Units &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
+<small>Files stay in this tab. Use one sheet with values only.</small>
+<div role="alert" id="issue"></div></section>
+<div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
+<select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
+<section id="overview" aria-label="Executive overview"></section>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a></div>
+<div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
+<div class="choices" id="chips"></div>
+<p id="error" role="alert"></p>
+<section id="answer" aria-live="polite">
+<div id="context"></div>
+<div class="brief">
+<div class="tag">Executive summary</div>
+<p id="lead"></p><p id="focus"></p>
+<div class="choices"><a id="exportBrief" download="AnalystAI-summary.txt">Download summary</a>
+<button type="button" id="suggest">Suggest a question with on-device AI</button></div>
+<p role="status" id="aiResult"></p>
+</div><div class="grid">
+<article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
+<div class="line"><span>Weekly units</span><select id="view" aria-label="Chart type"><option value="auto">Recommended</option><option value="timeline">Timeline</option><option value="paired">Paired bars</option></select></div>
+<small id="why"></small>
+<div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
+<div class="legend"><span id="before"></span><span id="after"></span></div></article>
+<article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
+</div>
+<small>Follow up on this result</small><div id="next" class="choices"></div>
+<details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
+<details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
+</section>
+</div><section id="planning" hidden aria-label="Planning tools">
+<div id="plannerTools"><form id="plannerAsk"><input id="forecastText" aria-label="Ask about the forecast" placeholder="Forecast next week for SKU 22197" autocomplete="off" maxlength="180"><button>Ask →</button></form>
+<div class="choices" id="forecastPrompts"></div><p id="reply" role="status"></p></div>
+<label for="productChoice">Product</label><select id="productChoice"></select>
+<div id="insights" aria-live="polite"></div>
+<p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Only unit counts are available.<br>
+Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+</main><script>CODE</script></body></html>
