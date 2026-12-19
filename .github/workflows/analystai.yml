@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - run: python3 ingest.py
       - run: node build.cjs
       - run: node --test test.cjs
       - run: python3 check_excel.py
