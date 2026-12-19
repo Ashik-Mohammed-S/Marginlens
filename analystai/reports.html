@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Retail report downloads</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8f6;color:#173e37;font:16px/1.55 system-ui,sans-serif}
+main{width:min(880px,92%);margin:36px auto}a{color:#07684f;font-weight:650;text-underline-offset:4px}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;line-height:1.1;margin:28px 0 12px}
+p{margin:4px 0;color:#486860}section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+article{background:white;padding:24px;border:1px solid #d8e6df;border-radius:16px;display:flex;flex-direction:column}
+h2{font-size:21px;margin:0}div{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:auto;padding-top:22px;font-size:14px}
+div a:first-child{background:#086b53;color:white;text-decoration:none;padding:10px 15px;border-radius:9px}
+a:hover{text-decoration:underline}footer{font-size:14px}footer p{margin:12px 0}@media(max-width:680px){section{grid-template-columns:1fr}article{padding:18px}}
+</style></head><body><main>
+<a href="./">← AnalystAI overview</a>
+<h1>Retail report downloads</h1>
+<p>Explore the same 20 products across 52 weeks ending 4 December 2011. These files contain the public sample only. Your imports stay in your browser.</p>
+<section>
+<article><h2>Excel dashboard</h2><p>Review weekly unit sales and compare products in an editable workbook.</p>
+<div><a download href="AnalystAI.xlsx">Excel workbook</a></div></article>
+<article><h2>Sales performance</h2><p>Compare the selected period with the previous one and see which products drove the change.</p>
+<div><a download href="AnalystAI.pbix">Power BI report</a><a download href="AnalystAI-PowerBI.zip">Project ZIP</a></div></article>
+<article><h2>Gross sales and demand</h2><p>Follow sales in GBP and investigate unusual weeks against each product’s recent history.</p>
+<div><a download href="AnalystAI-Monitor.pbix">Power BI monitor</a><a download href="AnalystAI-Monitor.zip">Project ZIP</a></div></article>
+<article><h2>Forecast accuracy</h2><p>Compare next-week estimates with recent sales and review forecast errors before changing stock.</p>
+<div><a download href="AnalystAI-Forecast.pbix">Power BI forecast</a><a download href="AnalystAI-Forecast.zip">Project ZIP</a></div></article>
+</section>
+<footer><p>Open PBIX files in Power BI Desktop. For the editable source, extract the corresponding ZIP into its own folder and open the PBIP file.</p>
+<p><a href="performance.json">Verified sample totals in pence</a> · <a href="https://github.com/Ashik-Mohammed-S/Marginlens/tree/feature/analystai/analystai">Source and methods</a></p>
+<p>Adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></footer>
+</main></body></html>

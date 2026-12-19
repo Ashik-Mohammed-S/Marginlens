@@ -6,7 +6,7 @@ const exe=process.env.CHROME_BIN || (process.platform==='win32'?'C:/Program File
 async function verify(){
 try{
   const file=path.join(dir,'app.html');
-  fs.copyFileSync('dist/index.html',file);
+  fs.copyFileSync(process.argv[2]==='pages'?'pages/index.html':'dist/index.html',file);
   for(const width of [390,1280]){
     const html=execFileSync(exe,['--headless','--disable-gpu','--no-first-run','--user-data-dir='+dir,'--window-size='+width+',950','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','pipe']});
     for(const text of ['Executive overview','46,426 units','Popcorn Holder','+7,296','aria-pressed="true"','<td>5,979</td>'])

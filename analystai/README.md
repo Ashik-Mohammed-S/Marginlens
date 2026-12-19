@@ -1,12 +1,12 @@
 # AnalystAI · Retail unit sales
 
-[Open the public demo](https://analystai-retail.mohammedsashik57.chatgpt.site/) · [Power BI report](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.pbix) · [Excel dashboard](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI.xlsx)
+[Open AnalystAI on GitHub Pages](https://ashik-mohammed-s.github.io/Marginlens/) · [Excel, Power BI and editable projects](https://ashik-mohammed-s.github.io/Marginlens/reports.html) · [Verified sample totals](https://ashik-mohammed-s.github.io/Marginlens/performance.json)
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
 ## From weekly sales to a stock review
 
-The public demo checks [four reporting windows](https://analystai-retail.mohammedsashik57.chatgpt.site/api/performance) against a hosted D1 database. The first request loads the 1,040 public product-weeks. Subsequent requests check row counts, current units and current and prior gross sales in pence. A failed check returns HTTP 503 from the API and leaves the embedded dashboard available. Visitor imports stay in the browser.
+GitHub Pages serves a static dashboard with SQL totals verified at build time. It works independently of the optional cloud service. The separate D1 deployment checks [four reporting windows](https://analystai-retail.mohammedsashik57.chatgpt.site/api/performance) against a hosted D1 database. The first request loads the 1,040 public product-weeks. Subsequent requests check row counts, current units and current and prior gross sales in pence. A failed check returns HTTP 503 from the API and leaves the embedded dashboard available. Visitor imports stay in the browser.
 
 The overview flags up to three products with the largest absolute gaps between next week's ridge estimate and the recent four-week mean. The stock review uses fixed action rules and per-product holdout error. Above 30% weighted absolute error or with zero actual volume, investigate data quality first. The headline forecast separately selects a model on validation data. These are historical scenarios, with no inventory, lead times or purchase orders.
 
@@ -116,7 +116,9 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-The public demo is hosted separately. To deploy this app at the repository's GitHub Pages root, first confirm that the root is available for AnalystAI. Select GitHub Actions as the Pages source and set the repository variable `ANALYSTAI_PAGES=true`. A push to main affecting AnalystAI or its workflow then deploys the verified dist folder. Pull requests only run checks.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, downloads page, seven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+
+Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 
 To rebuild from this directory with Node 24 or newer, run `node build.cjs`, then open `dist/index.html`. Run `node --test test.cjs` and `node browser.cjs` to verify the build. Set CHROME_BIN if Chrome is outside the default location.
 
