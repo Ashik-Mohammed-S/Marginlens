@@ -56,7 +56,7 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
 <section id="overview" aria-label="Executive overview"></section>
-<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix">Power BI monitor</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a><span id="cloudProof"><a href=performance.json target=_blank rel=noopener>Verified sample totals (JSON)</a></span></div>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a download href="AnalystAI.xlsx">Excel</a><a download href="AnalystAI-Monitor.pbix">Power BI monitor</a><a download href="AnalystAI-Monitor.zip">Monitor project</a><a href="reports.html">All downloads →</a><span id="cloudProof"><a href="performance.json">Verified sample totals (JSON)</a></span></div>
 <div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
@@ -85,7 +85,7 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <div class="choices" id="forecastPrompts"></div><p id="reply" role="status"></p></div>
 <label for="productChoice">Product</label><select id="productChoice"></select>
 <div id="insights" aria-live="polite"></div>
-<p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
+<p id="forecastLink"><a download href="AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
 </section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Gross sales require weekly sales values.<br>
 Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>'use strict';
