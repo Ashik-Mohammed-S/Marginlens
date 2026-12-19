@@ -32,6 +32,7 @@ try{
     const briefDoc=()=>new DOMParser().parseFromString(executiveBrief(overview,'current','prior'),'text/html');
     const doc=briefDoc();
     check(doc.querySelectorAll('polyline').length===2&&doc.body.textContent.includes('46,426')&&doc.body.textContent.includes('Review before ordering')&&!doc.querySelector('script,form,a,iframe'),'offline brief');
+    check(doc.body.textContent.includes('99,029.31')&&doc.body.textContent.includes('9 alerts'),'gross sales and unit alerts');
     const saved=el('saveReport').href;
     el('period').value='8';el('period').onchange();
     check(saved!==el('saveReport').href&&overview.textContent.includes('79,331'),'brief refresh');
@@ -81,6 +82,12 @@ try{
     panels[0].click();
     check(el('total').textContent==='100 units' && el('period').value==='4','CSV total');
     check(el('period').options[1].disabled && el('bars').children.length===8,'time scope');
+    panels[3].click();
+    check(overview.textContent.includes('Sales value unavailable')&&!overview.textContent.includes('99,029.31'),'no price fallback');
+    const valued=sampleRows.map((row,i)=>row+(i?',10.25':',RevenueGBP')).join('\\n');
+    await pickFile(new File([valued],'gross.csv'));
+    check(overview.textContent.includes('£82.00')&&overview.textContent.includes('Needs 9 weeks'),'priced upload');
+    panels[0].click();
     const book=s=>new File([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],'sales.xlsx');
     await pickFile(book('${fixture().toString('base64')}'));
     check(el('total').textContent==='26 units' && el('headline').textContent==='Blue & Green','XLSX total');

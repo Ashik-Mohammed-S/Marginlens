@@ -40,6 +40,9 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 #actions{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:18px 0;font-size:14px;font-weight:600}
 @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpis article{padding:13px}#overview .grid{grid-template-columns:1fr}#sections{gap:0;justify-content:space-between}#sections button{font-size:12px}#overview article{padding:14px}.titleLine{margin:17px 0 12px}#saveReport{padding:8px 12px;font-size:13px}#overview .tag{letter-spacing:.7px;font-size:10px}#plannerAsk input{font-size:14px}header small{display:none}.scope{gap:8px}}
 @media print{body{background:white}article{break-inside:avoid}*{print-color-adjust:exact}}
+.performance{margin:22px 0}.performance .kpis{margin:12px 0}.performance .big{font-size:clamp(19px,2.4vw,29px);letter-spacing:-.8px}.performance .noSales{grid-column:span 3}.performance td,.performance th{font-size:13px}.performance td:not(:first-child){white-space:nowrap}.performance article>small{display:block;margin-top:8px}.performance details{padding:9px}.performance .scroll{max-height:360px}
+@media(max-width:800px){.performance .noSales{grid-column:span 2}}
+@media print{.performance .scroll{max-height:none;overflow:visible}}
 </style></head><body><main>
 <header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103c35"/><path d="M8 25V17M17 25V10M26 25V5" stroke="#b6ef9c" stroke-width="4"/></svg>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small><button id="toggleData" aria-expanded="false" aria-controls="importBox">Import data</button></header>
 <nav id="sections" aria-label="Analysis"><button aria-pressed="false" data-overview>Overview</button><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
@@ -47,13 +50,13 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <section id="importBox" hidden class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
 <a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
-<small>Week (Monday) · SKU · Product · Units &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
+<small>Week (Monday) · SKU · Product · Units · Optional RevenueGBP (weekly total) &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
 <small>Files stay in this tab. Use one sheet with values only.</small>
 <div role="alert" id="issue"></div></section>
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
 <section id="overview" aria-label="Executive overview"></section>
-<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a></div>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a></div>
 <div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
@@ -83,6 +86,6 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <label for="productChoice">Product</label><select id="productChoice"></select>
 <div id="insights" aria-live="polite"></div>
 <p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
-</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Only unit counts are available.<br>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Gross sales require weekly sales values.<br>
 Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>CODE</script></body></html>

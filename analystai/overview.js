@@ -67,6 +67,7 @@ function drawOverview(){
     const track=add(item,'div','','track');
     add(track,'div','',row.delta<0?'down':'').style.width=100*Math.abs(row.delta)/(Math.abs(ranked[0].delta)||1)+'%';
   }
+  drawMonitor(box,n);
   const notes=add(box,'article','','notes');
   add(notes,'h2','What to review');
   const brief=retailBrief(a,'gains',n,day);

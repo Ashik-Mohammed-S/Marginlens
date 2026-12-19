@@ -14,7 +14,7 @@ function parseCSV(text){
       else {quoted=false;closed=true}
     }else if(c===','||c==='\r'||c==='\n'){
       row.push(field);field='';closed=false;
-      ensure(row.length<=4,'Use only the four template columns.');
+      ensure(row.length<=5,'Use at most five columns.');
       if(c!==','){
         if(row.length>1||row[0].trim()) rows.push(row);
         row=[];
@@ -33,12 +33,14 @@ function parseCSV(text){
 function weeklyData(rows,excel=false){
   const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
   const keys=['week','sku','product','units'];
-  ensure(head.length===4 && keys.every(k=>head.includes(k)),'Use the headers Week, SKU, Product, Units.');
+  const priced=head.includes('revenuegbp');
+  if(priced)keys.push('revenuegbp');
+  ensure(head.length===keys.length && keys.every(k=>head.includes(k)),'Use Week, SKU, Product, Units and optionally RevenueGBP.');
   const records=new Map(), dates=new Set();
   for(let i=1;i<rows.length;i++){
     const msg='Data row '+(i+1)+' — ';
-    ensure(rows[i].length===4,msg+'expected four columns.');
-    let [week,sku,name,qty]=keys.map(k=>rows[i][head.indexOf(k)].trim());
+    ensure(rows[i].length===keys.length,msg+'column count differs from the header.');
+    let [week,sku,name,qty,sales]=keys.map(k=>rows[i][head.indexOf(k)].trim());
     if(excel && /^\d{1,5}$/.test(week))
       week=new Date(Date.UTC(1899,11,30)+Number(week)*86400000).toISOString().slice(0,10);
     const d=new Date(week+'T00:00:00Z');
@@ -51,14 +53,21 @@ function weeklyData(rows,excel=false){
     const item=records.get(sku);
     ensure(item.name===name,msg+'product name changed for the same SKU.');
     ensure(!item.byWeek.has(+d),msg+'duplicate SKU and week.');
-    item.byWeek.set(+d,Number(qty));dates.add(+d);
+    let pence=null;
+    if(priced){
+      ensure(/^\d{1,10}(?:\.\d{1,2})?$/.test(sales),msg+'enter nonnegative GBP with up to two decimal places.');
+      const [whole,part='']=sales.split('.');
+      pence=Number(whole)*100+Number(part.padEnd(2,'0'));
+      ensure(Number(qty)>0||pence===0,msg+'sales require units.');
+    }
+    item.byWeek.set(+d,{units:Number(qty),pence});dates.add(+d);
     ensure(records.size<=100 && dates.size<=52,'Use up to 100 SKUs and 52 weeks.');
   }
   const weeks=[...dates].sort((a,b)=>a-b);
   ensure(weeks.length>=8 && weeks.every((t,i)=>t===weeks[0]+i*WEEK),'Include 8–52 consecutive Mondays.');
   const items=Array.from(records.values(),({sku,name,byWeek})=>{
     ensure(byWeek.size===weeks.length,'Every SKU needs every week. Enter 0 for confirmed zero sales.');
-    return {sku,name,units:weeks.map(t=>byWeek.get(t))};
+    return {sku,name,units:weeks.map(t=>byWeek.get(t).units),...(priced?{pence:weeks.map(t=>byWeek.get(t).pence)}:{})};
   });
   return {items,start:weeks[0]};
 }
@@ -146,19 +155,20 @@ async function sheetRows(bytes){
   const shared=strings?tags(xml(strings),'si').map(rich):[];
   const rows=[];
   for(const r of tags(sheet,'row')){
-    const row=['','','',''],seen=new Set();
+    const row=Array(rows[0]?.length||4).fill(''),seen=new Set();
     for(const c of tags(r,'c')){
       const type=c.getAttribute('t')||'n';
       let v=type==='inlineStr'?rich(c):tags(c,'v')[0]?.textContent;
       if(v===undefined)continue;
       const ref=c.getAttribute('r');
-      ensure(/^[A-D]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through D.');
+      ensure(/^[A-E]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through E.');
       seen.add(ref[0]);
       if(type==='s'){
         ensure(/^\d+$/.test(v)&&Number(v)<shared.length);
         v=shared[Number(v)];
       }else if(type==='d')v=v.replace(/T00:00:00(?:\.0+)?Z?$/,'');
       else ensure(['n','inlineStr','str'].includes(type));
+      if(ref[0]==='E' && row.length<5 && rows.length)throw Error('Missing fifth header.');
       row[ref.charCodeAt(0)-65]=v;
     }
     if(row.some(Boolean))rows.push(row);

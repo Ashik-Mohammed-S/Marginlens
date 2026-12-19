@@ -192,3 +192,30 @@ test('forecast follow-ups preserve scope and reject unsupported requests',()=>{
   assert.deepEqual(ask('Predict sales next week using ridge regression'),{index:-1,model:4});
   for(const q of ['Forecast 4 weeks','Forecast revenue','Forecast for SKU unknown','<script>',''])assert.equal(ask(q),null);
 });
+
+const {monitorSales}=require('./monitor.js');
+test('reconciled gross sales and alerts across all comparison windows',()=>{
+  const p=require('./pence.json'),items=data.map(x=>({...x,pence:p[x.sku]}));
+  for(const [n,now,prior,count] of [[4,9902931,7196063,9],[8,17098994,15272450,16],[13,27052178,23946500,24],[26,50998678,44189648,46]]){
+    const m=monitorSales(items,n);
+    assert.deepEqual([m.now,m.prior,m.alerts.length],[now,prior,count]);
+  }
+  const top=monitorSales(items,4).alerts[0];
+  assert.deepEqual([top.sku,top.base,top.units],['22197',1020,3900]);
+});
+test('alerts require eight earlier weeks and exclude the observed week',()=>{
+  const input=units=>monitorSales([{sku:'T',name:'Test',units}],4);
+  assert.equal(input(Array(8).fill(2)).eligible,0);
+  const flat=Array(8).fill(10);
+  assert.equal(input([...flat,15]).alerts.length,0);
+  assert.equal(input([...flat,0]).alerts[0].diff,-10);
+  assert.equal(input([...flat,17]).alerts[0].base,10);
+  assert.equal(input(flat).priced,false);
+});
+test('optional weekly GBP is parsed in pence and missing amounts fail closed',()=>{
+  const rows=parseCSV(sample).map((row,i)=>[...row,i?'12.35':'RevenueGBP']);
+  assert.equal(weeklyData(rows).items[0].pence[0],1235);
+  for(const invalid of ['','-1','NaN','12.345','1e8']){
+    const copy=structuredClone(rows);copy[1][4]=invalid;assert.throws(()=>weeklyData(copy));
+  }
+});

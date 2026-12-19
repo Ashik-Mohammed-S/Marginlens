@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DV6f/lcbylF1WU5UezxoU6LUjTG1dnTS12JMYlPDfqg='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qNq9YMXr0xe4o13QXibiBSRncE3+IuLLM6Ej0FcmRvU='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -40,6 +40,9 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 #actions{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:18px 0;font-size:14px;font-weight:600}
 @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpis article{padding:13px}#overview .grid{grid-template-columns:1fr}#sections{gap:0;justify-content:space-between}#sections button{font-size:12px}#overview article{padding:14px}.titleLine{margin:17px 0 12px}#saveReport{padding:8px 12px;font-size:13px}#overview .tag{letter-spacing:.7px;font-size:10px}#plannerAsk input{font-size:14px}header small{display:none}.scope{gap:8px}}
 @media print{body{background:white}article{break-inside:avoid}*{print-color-adjust:exact}}
+.performance{margin:22px 0}.performance .kpis{margin:12px 0}.performance .big{font-size:clamp(19px,2.4vw,29px);letter-spacing:-.8px}.performance .noSales{grid-column:span 3}.performance td,.performance th{font-size:13px}.performance td:not(:first-child){white-space:nowrap}.performance article>small{display:block;margin-top:8px}.performance details{padding:9px}.performance .scroll{max-height:360px}
+@media(max-width:800px){.performance .noSales{grid-column:span 2}}
+@media print{.performance .scroll{max-height:none;overflow:visible}}
 </style></head><body><main>
 <header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103c35"/><path d="M8 25V17M17 25V10M26 25V5" stroke="#b6ef9c" stroke-width="4"/></svg>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small><button id="toggleData" aria-expanded="false" aria-controls="importBox">Import data</button></header>
 <nav id="sections" aria-label="Analysis"><button aria-pressed="false" data-overview>Overview</button><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
@@ -47,13 +50,13 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <section id="importBox" hidden class="import" aria-label="Data source">
 <div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
 <a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
-<small>Week (Monday) · SKU · Product · Units &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
+<small>Week (Monday) · SKU · Product · Units · Optional RevenueGBP (weekly total) &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
 <small>Files stay in this tab. Use one sheet with values only.</small>
 <div role="alert" id="issue"></div></section>
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
 <section id="overview" aria-label="Executive overview"></section>
-<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a></div>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.pbix">Power BI</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a></div>
 <div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
@@ -83,7 +86,7 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <label for="productChoice">Product</label><select id="productChoice"></select>
 <div id="insights" aria-live="polite"></div>
 <p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
-</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Only unit counts are available.<br>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Gross sales require weekly sales values.<br>
 Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
 </main><script>'use strict';
 const examples = {
@@ -147,7 +150,7 @@ function analyse(data,n,key) {
 }
 if(typeof module!=='undefined') module.exports={intent,analyse,validate,examples};
 
-const snapshot=[{"sku":"85123A","name":"White Hanging Heart T-Light Holder","units":[1045,1524,197,0,973,3329,661,541,586,517,365,401,380,454,464,365,582,374,474,2422,375,1144,873,783,1026,628,389,389,236,258,258,1195,719,780,441,466,296,772,394,440,658,705,402,165,679,231,444,1704,575,1322,898,726]},{"sku":"22423","name":"Regency Cakestand 3 Tier","units":[851,442,178,0,251,407,139,231,150,139,400,204,349,190,308,329,334,282,366,186,325,171,366,307,169,263,208,174,143,85,131,292,341,342,180,178,210,242,147,150,219,147,149,409,214,268,135,279,169,235,261,236]},{"sku":"85099B","name":"Jumbo Bag Red Retrospot","units":[852,427,180,0,1374,225,594,502,965,288,985,810,624,738,1546,1379,1103,975,616,549,385,380,1206,978,933,273,883,959,841,815,1364,431,733,540,1050,1373,1356,1518,717,556,743,1667,929,2709,947,1045,600,1063,2200,1602,753,1050]},{"sku":"47566","name":"Party Bunting","units":[165,29,24,0,145,85,69,171,232,292,189,157,255,205,606,325,376,460,542,648,276,984,756,754,839,434,663,507,598,276,901,354,935,520,431,330,402,471,207,300,334,158,209,183,106,211,78,102,135,218,455,105]},{"sku":"20725","name":"Lunch Bag Red Retrospot","units":[283,187,44,0,462,642,128,171,417,255,291,369,175,148,278,379,587,247,305,368,164,289,885,445,684,184,585,448,238,303,440,231,596,385,603,725,433,341,202,524,329,492,318,322,443,276,314,323,556,650,276,331]},{"sku":"84879","name":"Assorted Colour Bird Ornament","units":[789,638,40,0,480,442,139,344,937,160,588,328,213,642,968,391,585,753,815,612,264,594,1201,595,565,384,292,446,270,292,460,372,519,478,3800,1323,556,850,216,488,908,701,799,589,420,829,778,968,1748,1326,1037,953]},{"sku":"22720","name":"Set Of 3 Cake Tins Pantry Design","units":[0,194,60,0,412,249,188,237,150,125,282,136,167,169,299,122,88,37,7,9,2,3,8,3,0,3,142,421,141,126,170,99,104,125,126,108,288,69,70,114,100,910,79,134,158,186,102,185,112,110,73,160]},{"sku":"21212","name":"Pack Of 72 Retrospot Cake Cases","units":[1104,664,1363,0,324,619,1753,557,558,347,526,718,689,814,1303,527,785,669,600,1421,315,788,1647,599,360,229,619,856,181,123,1112,253,335,1083,445,335,1650,508,459,712,955,1028,359,477,499,507,521,1042,362,590,342,546]},{"sku":"22383","name":"Lunch Bag Suki Design","units":[190,146,110,0,140,289,100,237,251,61,259,202,130,80,116,221,443,230,224,156,123,301,491,245,353,293,302,184,187,312,541,178,420,300,310,543,388,330,270,210,270,274,153,175,182,99,210,228,219,163,291,136]},{"sku":"22457","name":"Natural Slate Heart Chalkboard","units":[243,184,67,0,257,208,102,224,149,92,123,138,98,196,167,272,195,125,278,127,123,90,95,400,84,181,108,85,84,66,114,144,252,259,112,140,128,134,148,168,94,166,135,221,190,192,133,139,251,161,195,234]},{"sku":"22386","name":"Jumbo Bag Pink Polkadot","units":[270,107,9,0,543,323,73,199,225,95,409,260,174,374,1083,586,675,125,119,155,282,154,401,179,560,410,478,243,611,456,454,315,307,403,382,551,586,619,248,657,478,809,665,1649,437,334,743,313,516,522,253,436]},{"sku":"21931","name":"Jumbo Storage Bag Suki","units":[229,174,62,0,226,391,80,259,147,240,512,174,173,117,268,410,359,243,182,70,129,181,463,196,271,144,230,113,244,437,351,186,287,231,393,307,415,356,312,276,331,288,260,454,263,140,372,245,507,189,212,258]},{"sku":"22197","name":"Popcorn Holder","units":[1012,981,252,0,807,344,261,351,107,239,1040,1312,370,779,583,237,1042,564,784,232,310,372,381,1300,4562,533,410,437,345,430,636,157,621,436,2178,1735,518,826,956,516,570,682,1675,835,884,1164,2775,1156,3900,3145,2955,3275]},{"sku":"22469","name":"Heart Of Wicker Small","units":[869,404,204,0,366,1574,405,555,368,206,239,454,220,708,8,0,68,12,0,30,0,0,0,783,1205,421,366,261,154,236,336,317,302,125,199,149,78,117,130,237,359,1055,226,255,100,336,383,1042,305,361,213,809]},{"sku":"20727","name":"Lunch Bag  Black Skull.","units":[154,88,25,0,168,191,187,178,103,77,116,180,168,185,114,176,447,82,147,87,144,282,369,243,127,208,180,241,405,171,448,235,306,316,369,416,275,417,187,277,302,422,235,332,347,150,134,108,266,389,351,285]},{"sku":"22411","name":"Jumbo Shopper Vintage Red Paisley","units":[282,244,57,0,108,168,106,136,114,113,182,198,134,135,244,345,301,53,155,235,162,169,525,404,338,85,188,144,231,289,198,93,315,118,410,239,363,312,155,284,335,552,489,213,250,91,156,91,627,290,356,340]},{"sku":"22960","name":"Jam Making Set With Jars","units":[172,249,40,0,74,192,213,195,112,91,342,114,295,205,251,205,130,88,288,79,45,89,102,256,48,73,122,133,86,83,66,88,264,419,75,93,294,46,89,114,216,275,187,149,262,66,124,300,148,163,186,350]},{"sku":"22961","name":"Jam Making Set Printed","units":[521,600,125,0,155,683,197,324,294,167,361,396,371,429,318,275,436,131,11,9,3,1,387,306,203,141,212,182,165,226,243,169,193,492,635,291,118,350,166,463,427,453,206,513,477,290,162,360,289,355,516,269]},{"sku":"82482","name":"Wooden Picture Frame White Finish","units":[118,262,19,0,101,100,64,116,179,93,128,69,86,101,249,175,198,113,221,64,55,135,267,291,214,211,163,99,70,178,67,143,370,306,234,187,86,274,390,110,188,208,143,154,130,292,129,512,190,181,142,216]},{"sku":"20728","name":"Lunch Bag Cars Blue","units":[93,218,23,0,149,245,96,140,204,69,129,114,79,161,94,353,427,216,186,141,112,240,321,276,169,208,302,127,324,378,590,211,510,248,411,414,238,343,190,238,248,263,235,167,143,238,275,101,162,195,396,146]}];
+const snapshot=[{"sku":"85123A","name":"White Hanging Heart T-Light Holder","units":[1045,1524,197,0,973,3329,661,541,586,517,365,401,380,454,464,365,582,374,474,2422,375,1144,873,783,1026,628,389,389,236,258,258,1195,719,780,441,466,296,772,394,440,658,705,402,165,679,231,444,1704,575,1322,898,726],"pence":[301811,421740,56347,0,258131,926641,177795,150915,160346,139259,100083,111963,108400,124982,126496,107667,160274,107342,129590,608756,102801,305760,237763,215553,315466,168448,107927,105367,74444,72270,71982,324661,195069,241884,124687,125238,80920,203420,108298,122544,175478,214211,109202,50379,186649,67005,125144,524684,157961,378442,243570,195534]},{"sku":"22423","name":"Regency Cakestand 3 Tier","units":[851,442,178,0,251,407,139,231,150,139,400,204,349,190,308,329,334,282,366,186,325,171,366,307,169,263,208,174,143,85,131,292,341,342,180,178,210,242,147,150,219,147,149,409,214,268,135,279,169,235,261,236],"pence":[1090259,591972,332970,0,303301,491956,182361,287358,189060,186024,465174,252933,409680,261600,374045,445182,418930,365595,442203,250050,380427,211530,429054,353230,211626,304170,271119,209470,176910,117267,201558,344190,406932,394416,230895,221004,254478,290739,199104,182517,262290,195441,185265,488358,272922,320571,167931,346680,235701,302007,354360,325404]},{"sku":"85099B","name":"Jumbo Bag Red Retrospot","units":[852,427,180,0,1374,225,594,502,965,288,985,810,624,738,1546,1379,1103,975,616,549,385,380,1206,978,933,273,883,959,841,815,1364,431,733,540,1050,1373,1356,1518,717,556,743,1667,929,2709,947,1045,600,1063,2200,1602,753,1050],"pence":[157632,86367,36168,0,232834,54411,114512,90470,178635,56866,173275,148234,115296,135616,271816,244355,267285,187666,119678,113181,81765,81370,233973,190699,180234,57984,183574,184092,162653,156855,268652,86633,145359,110620,198865,281594,258123,294159,155401,116203,157119,319301,188572,500707,188666,202185,123890,214624,422885,310201,158184,212685]},{"sku":"47566","name":"Party Bunting","units":[165,29,24,0,145,85,69,171,232,292,189,157,255,205,606,325,376,460,542,648,276,984,756,754,839,434,663,507,598,276,901,354,935,520,431,330,402,471,207,300,334,158,209,183,106,211,78,102,135,218,455,105],"pence":[78634,15480,15193,0,58671,46889,37339,76041,107202,125496,90811,85979,122330,130183,284354,178571,246912,232228,307770,348392,184012,522624,402156,391862,465241,232702,401993,293277,287370,188012,479667,179582,500973,273668,246821,193894,205094,273041,141009,182540,166850,97850,107631,115113,69406,118385,43282,63522,78505,105574,218249,73583]},{"sku":"20725","name":"Lunch Bag Red Retrospot","units":[283,187,44,0,462,642,128,171,417,255,291,369,175,148,278,379,587,247,305,368,164,289,885,445,684,184,585,448,238,303,440,231,596,385,603,725,433,341,202,524,329,492,318,322,443,276,314,323,556,650,276,331],"pence":[61960,34267,8284,0,70742,99426,19864,33427,73576,43384,50648,63007,27950,24964,50717,67816,113273,49526,70847,76318,37238,58442,151249,75555,120582,33918,114784,82663,48041,54118,70336,38611,99925,71041,107753,135304,80713,66195,37298,83188,54435,82157,62150,80519,84991,56282,57022,53762,103792,122714,73175,79461]},{"sku":"84879","name":"Assorted Colour Bird Ornament","units":[789,638,40,0,480,442,139,344,937,160,588,328,213,642,968,391,585,753,815,612,264,594,1201,595,565,384,292,446,270,292,460,372,519,478,3800,1323,556,850,216,488,908,701,799,589,420,829,778,968,1748,1326,1037,953],"pence":[135501,108830,6760,0,81120,75546,25779,55440,142993,28184,95532,55432,39429,101962,152072,66079,96169,120721,137735,95292,44072,101530,192593,101699,91645,64896,49348,72678,45630,50492,78884,62868,87711,80782,561560,200355,90124,132130,37648,82472,143076,115773,128495,99541,70980,132421,140226,160896,268900,212574,169861,156809]},{"sku":"22720","name":"Set Of 3 Cake Tins Pantry Design","units":[0,194,60,0,412,249,188,237,150,125,282,136,167,169,299,122,88,37,7,9,2,3,8,3,0,3,142,421,141,126,170,99,104,125,126,108,288,69,70,114,100,910,79,134,158,186,102,185,112,110,73,160],"pence":[0,105604,35163,0,183314,114484,91012,118627,73810,64939,135094,69728,85073,87815,143621,59878,63064,21235,5217,6207,2158,1485,4544,1485,0,3237,66930,187491,67067,57354,86558,50173,52648,60803,62562,55308,140640,35371,46330,57158,54172,451854,42609,65890,82442,94990,56330,95319,67120,64378,52487,97392]},{"sku":"21212","name":"Pack Of 72 Retrospot Cake Cases","units":[1104,664,1363,0,324,619,1753,557,558,347,526,718,689,814,1303,527,785,669,600,1421,315,788,1647,599,360,229,619,856,181,123,1112,253,335,1083,445,335,1650,508,459,712,955,1028,359,477,499,507,521,1042,362,590,342,546],"pence":[94520,53508,59597,0,16260,30096,76607,34724,33266,21324,28359,38556,35195,48409,69898,30573,53493,45504,42639,67459,21124,43209,86268,33947,28412,15909,40844,45627,12128,11412,59558,16949,25660,56708,23873,22474,77173,30817,26890,38139,47811,55525,22766,32857,32149,26339,25815,51465,26761,39818,31710,45838]},{"sku":"22383","name":"Lunch Bag Suki Design","units":[190,146,110,0,140,289,100,237,251,61,259,202,130,80,116,221,443,230,224,156,123,301,491,245,353,293,302,184,187,312,541,178,420,300,310,543,388,330,270,210,270,274,153,175,182,99,210,228,219,163,291,136],"pence":[32591,25455,19475,0,23100,45182,22207,42235,43468,11388,42390,34722,22608,14689,24022,38947,69998,38198,40932,26980,22612,54367,89260,42907,68657,47917,50394,32580,34247,53369,91792,33589,71272,51472,52618,93868,68309,63718,54551,48882,50514,49497,28058,35743,36070,20224,39615,43066,40520,33348,48993,25748]},{"sku":"22457","name":"Natural Slate Heart Chalkboard","units":[243,184,67,0,257,208,102,224,149,92,123,138,98,196,167,272,195,125,278,127,123,90,95,400,84,181,108,85,84,66,114,144,252,259,112,140,128,134,148,168,94,166,135,221,190,192,133,139,251,161,195,234],"pence":[89005,62864,24501,0,71239,62136,35202,67784,45943,30548,37989,44118,30330,56752,49617,79024,76649,35807,76818,43145,35217,27118,30013,113796,25348,51259,34984,26779,28472,20038,37890,43400,70612,74337,34176,42504,37760,37610,48532,49060,28866,51770,42097,68603,56402,56140,40723,46685,76885,56867,62137,75278]},{"sku":"22386","name":"Jumbo Bag Pink Polkadot","units":[270,107,9,0,543,323,73,199,225,95,409,260,174,374,1083,586,675,125,119,155,282,154,401,179,560,410,478,243,611,456,454,315,307,403,382,551,586,619,248,657,478,809,665,1649,437,334,743,313,516,522,253,436],"pence":[51201,21995,4554,0,94789,64887,19363,40521,44363,20487,75551,46226,34802,70418,191787,106412,121261,27175,28032,34085,57891,32312,84373,44072,109390,77400,100504,50524,118563,90783,93932,63615,64186,78139,74181,127668,114398,123222,57329,132641,98514,157612,126325,302797,85091,66952,142269,68304,107033,103576,56284,86293]},{"sku":"21931","name":"Jumbo Storage Bag Suki","units":[229,174,62,0,226,391,80,259,147,240,512,174,173,117,268,410,359,243,182,70,129,181,463,196,271,144,230,113,244,437,351,186,287,231,393,307,415,356,312,276,331,288,260,454,263,140,372,245,507,189,212,258],"pence":[57429,46030,24586,0,54754,101293,29353,54370,29973,51866,94816,32892,32915,29137,48932,74002,75627,47664,44286,16610,33802,39698,103594,54093,61463,34872,67725,32114,58102,91651,84663,37838,69301,47403,73159,84121,80440,75773,75186,68653,78248,70684,58195,90472,61144,37730,80186,54530,106596,40952,47141,52029]},{"sku":"22197","name":"Popcorn Holder","units":[1012,981,252,0,807,344,261,351,107,239,1040,1312,370,779,583,237,1042,564,784,232,310,372,381,1300,4562,533,410,437,345,430,636,157,621,436,2178,1735,518,826,956,516,570,682,1675,835,884,1164,2775,1156,3900,3145,2955,3275],"pence":[107315,83762,24998,0,60957,30606,23225,29185,12605,21745,80574,100496,29708,59533,48151,23889,158770,44820,59932,21072,24218,29956,34595,100204,333118,42263,33498,35481,29429,35120,52526,14749,49431,35084,160378,130783,42132,64594,77854,44692,63218,62858,130854,72755,80713,94193,210905,97532,539452,411095,257575,286837]},{"sku":"22469","name":"Heart Of Wicker Small","units":[869,404,204,0,366,1574,405,555,368,206,239,454,220,708,8,0,68,12,0,30,0,0,0,783,1205,421,366,261,154,236,336,317,302,125,199,149,78,117,130,237,359,1055,226,255,100,336,383,1042,305,361,213,809],"pence":[169675,72694,34762,0,57201,300309,69269,90491,63172,35918,43247,75810,34148,136596,2224,0,26202,2964,0,5934,0,0,0,120087,225317,73641,61722,41311,25380,37588,54076,55537,48434,24517,35643,25905,12870,19745,22802,38881,56803,197035,39096,39372,17156,49268,62443,182496,67547,86313,35661,153401]},{"sku":"20727","name":"Lunch Bag  Black Skull.","units":[154,88,25,0,168,191,187,178,103,77,116,180,168,185,114,176,447,82,147,87,144,282,369,243,127,208,180,241,405,171,448,235,306,316,369,416,275,417,187,277,302,422,235,332,347,150,134,108,266,389,351,285],"pence":[34874,18784,9070,0,29681,34909,34645,35079,18815,16428,22036,28527,26216,29269,20382,31025,72251,13530,27565,18574,24753,49329,66828,42577,26499,34885,36319,42399,64893,33676,78110,40229,51979,52705,62677,75907,49664,82031,52368,64487,58105,68257,41009,63626,58619,28556,22606,21458,51750,69728,64271,59469]},{"sku":"22411","name":"Jumbo Shopper Vintage Red Paisley","units":[282,244,57,0,108,168,106,136,114,113,182,198,134,135,244,345,301,53,155,235,162,169,525,404,338,85,188,144,231,289,198,93,315,118,410,239,363,312,155,284,335,552,489,213,250,91,156,91,627,290,356,340],"pence":[66002,48422,19251,0,29874,54140,35378,36424,28988,27703,37282,38008,27220,30685,52618,67379,64751,12329,42285,47825,39101,35767,125585,87327,74959,20960,55299,35487,51913,62512,58814,24059,69865,25569,80915,59317,72604,70001,40065,65397,77645,119476,103912,41969,55865,27743,38598,25933,129271,63365,77268,71665]},{"sku":"22960","name":"Jam Making Set With Jars","units":[172,249,40,0,74,192,213,195,112,91,342,114,295,205,251,205,130,88,288,79,45,89,102,256,48,73,122,133,86,83,66,88,264,419,75,93,294,46,89,114,216,275,187,149,262,66,124,300,148,163,186,350],"pence":[83960,103399,23330,0,31094,77318,89177,81295,46412,38895,133270,50274,118695,84969,100099,85569,73416,38820,116204,35595,18929,38033,42566,97024,22016,30437,50062,56953,38582,33679,29678,37412,100500,170379,30479,42573,133012,20162,42893,48878,87428,104387,77711,65785,105778,31086,52316,128328,66180,76671,87190,164022]},{"sku":"22961","name":"Jam Making Set Printed","units":[521,600,125,0,155,683,197,324,294,167,361,396,371,429,318,275,436,131,11,9,3,1,387,306,203,141,212,182,165,226,243,169,193,492,635,291,118,350,166,463,427,453,206,513,477,290,162,360,289,355,516,269],"pence":[89106,95575,21372,0,24194,91918,29853,45612,41814,26055,52265,56892,54819,60389,44742,39875,104154,20392,1779,1673,435,145,53195,42818,29435,20997,31476,27862,25397,31770,38731,26345,28905,73548,83027,42851,17294,47462,28614,63399,63571,68365,33182,70281,70109,45178,27538,56272,71067,87383,82676,56117]},{"sku":"82482","name":"Wooden Picture Frame White Finish","units":[118,262,19,0,101,100,64,116,179,93,128,69,86,101,249,175,198,113,221,64,55,135,267,291,214,211,163,99,70,178,67,143,370,306,234,187,86,274,390,110,188,208,143,154,130,292,129,512,190,181,142,216],"pence":[31847,63205,6100,0,22515,25346,17525,29647,44159,24023,30364,18800,22720,32744,60630,42349,48776,28815,52700,18248,14748,34010,70006,67543,50915,50797,47606,24755,21232,43837,20874,35086,86080,65070,55026,58613,23135,67092,84284,31373,52982,57054,43959,39408,37410,72180,38339,123500,55582,48780,46041,64071]},{"sku":"20728","name":"Lunch Bag Cars Blue","units":[93,218,23,0,149,245,96,140,204,69,129,114,79,161,94,353,427,216,186,141,112,240,321,276,169,208,302,127,324,378,590,211,510,248,411,414,238,343,190,238,248,263,235,167,143,238,275,101,162,195,396,146],"pence":[19950,36357,7718,0,26889,43401,18816,27812,34636,14609,25253,23770,13283,33013,17992,56479,74061,37281,40289,26905,21045,42730,65211,49429,40876,34872,63980,28899,51363,61928,103009,36387,82852,44725,70021,73426,43242,65201,38202,47117,48036,46939,40760,37733,29139,42897,47926,21877,34921,39621,62333,30293]}];
 'use strict';
 const WEEK=604800000;
 function ensure(ok,message='Invalid workbook. Save a single sheet of values as XLSX or CSV.') {
@@ -164,7 +167,7 @@ function parseCSV(text){
       else {quoted=false;closed=true}
     }else if(c===','||c==='\r'||c==='\n'){
       row.push(field);field='';closed=false;
-      ensure(row.length<=4,'Use only the four template columns.');
+      ensure(row.length<=5,'Use at most five columns.');
       if(c!==','){
         if(row.length>1||row[0].trim()) rows.push(row);
         row=[];
@@ -183,12 +186,14 @@ function parseCSV(text){
 function weeklyData(rows,excel=false){
   const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
   const keys=['week','sku','product','units'];
-  ensure(head.length===4 && keys.every(k=>head.includes(k)),'Use the headers Week, SKU, Product, Units.');
+  const priced=head.includes('revenuegbp');
+  if(priced)keys.push('revenuegbp');
+  ensure(head.length===keys.length && keys.every(k=>head.includes(k)),'Use Week, SKU, Product, Units and optionally RevenueGBP.');
   const records=new Map(), dates=new Set();
   for(let i=1;i<rows.length;i++){
     const msg='Data row '+(i+1)+' — ';
-    ensure(rows[i].length===4,msg+'expected four columns.');
-    let [week,sku,name,qty]=keys.map(k=>rows[i][head.indexOf(k)].trim());
+    ensure(rows[i].length===keys.length,msg+'column count differs from the header.');
+    let [week,sku,name,qty,sales]=keys.map(k=>rows[i][head.indexOf(k)].trim());
     if(excel && /^\d{1,5}$/.test(week))
       week=new Date(Date.UTC(1899,11,30)+Number(week)*86400000).toISOString().slice(0,10);
     const d=new Date(week+'T00:00:00Z');
@@ -201,14 +206,21 @@ function weeklyData(rows,excel=false){
     const item=records.get(sku);
     ensure(item.name===name,msg+'product name changed for the same SKU.');
     ensure(!item.byWeek.has(+d),msg+'duplicate SKU and week.');
-    item.byWeek.set(+d,Number(qty));dates.add(+d);
+    let pence=null;
+    if(priced){
+      ensure(/^\d{1,10}(?:\.\d{1,2})?$/.test(sales),msg+'enter nonnegative GBP with up to two decimal places.');
+      const [whole,part='']=sales.split('.');
+      pence=Number(whole)*100+Number(part.padEnd(2,'0'));
+      ensure(Number(qty)>0||pence===0,msg+'sales require units.');
+    }
+    item.byWeek.set(+d,{units:Number(qty),pence});dates.add(+d);
     ensure(records.size<=100 && dates.size<=52,'Use up to 100 SKUs and 52 weeks.');
   }
   const weeks=[...dates].sort((a,b)=>a-b);
   ensure(weeks.length>=8 && weeks.every((t,i)=>t===weeks[0]+i*WEEK),'Include 8–52 consecutive Mondays.');
   const items=Array.from(records.values(),({sku,name,byWeek})=>{
     ensure(byWeek.size===weeks.length,'Every SKU needs every week. Enter 0 for confirmed zero sales.');
-    return {sku,name,units:weeks.map(t=>byWeek.get(t))};
+    return {sku,name,units:weeks.map(t=>byWeek.get(t).units),...(priced?{pence:weeks.map(t=>byWeek.get(t).pence)}:{})};
   });
   return {items,start:weeks[0]};
 }
@@ -296,19 +308,20 @@ async function sheetRows(bytes){
   const shared=strings?tags(xml(strings),'si').map(rich):[];
   const rows=[];
   for(const r of tags(sheet,'row')){
-    const row=['','','',''],seen=new Set();
+    const row=Array(rows[0]?.length||4).fill(''),seen=new Set();
     for(const c of tags(r,'c')){
       const type=c.getAttribute('t')||'n';
       let v=type==='inlineStr'?rich(c):tags(c,'v')[0]?.textContent;
       if(v===undefined)continue;
       const ref=c.getAttribute('r');
-      ensure(/^[A-D]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through D.');
+      ensure(/^[A-E]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through E.');
       seen.add(ref[0]);
       if(type==='s'){
         ensure(/^\d+$/.test(v)&&Number(v)<shared.length);
         v=shared[Number(v)];
       }else if(type==='d')v=v.replace(/T00:00:00(?:\.0+)?Z?$/,'');
       else ensure(['n','inlineStr','str'].includes(type));
+      if(ref[0]==='E' && row.length<5 && rows.length)throw Error('Missing fifth header.');
       row[ref.charCodeAt(0)-65]=v;
     }
     if(row.some(Boolean))rows.push(row);
@@ -749,6 +762,88 @@ function forecastQuestion(text,items,index,model,best){
 if(typeof module!=='undefined')module.exports={forecastQuestion};
 
 'use strict';
+function monitorSales(items,n){
+  const end=items[0].units.length, first=end-n;
+  const total=xs=>xs.reduce((s,x)=>s+x,0);
+  const priced=items.every(x=>Array.isArray(x.pence)&&x.pence.length===end);
+  const median=xs=>{
+    const v=xs.slice().sort((a,b)=>a-b);
+    return (v[3]+v[4])/2;
+  };
+  const alerts=[];
+  const products=items.map(({sku,name,units,pence})=>{
+    for(let i=Math.max(first,8);i<end;i++){
+      const history=units.slice(i-8,i),base=median(history);
+      const mad=median(history.map(v=>Math.abs(v-base)));
+      const diff=units[i]-base;
+      if(Math.abs(diff)>Math.max(5,base*.25,3.5*1.4826*mad))
+        alerts.push({sku,name,i,base,diff,units:units[i],sales:priced?pence[i]:null});
+    }
+    if(!priced)return null;
+    const now=total(pence.slice(first)),prior=total(pence.slice(first-n,first));
+    return {sku,name,now,prior,delta:now-prior};
+  });
+  alerts.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)||b.i-a.i);
+  const eligible=Math.min(n,Math.max(0,end-8))*items.length;
+  if(!priced)return {alerts,eligible,priced};
+  products.sort((a,b)=>b.now-a.now);
+  const now=total(products.map(p=>p.now)),prior=total(products.map(p=>p.prior));
+  const count=total(items.map(p=>total(p.units.slice(first))));
+  return {alerts,eligible,priced,products,now,prior,avg:count?now/count:null,
+          growth:prior?(now-prior)/prior:null};
+}
+if(typeof module!=='undefined')module.exports={monitorSales};
+
+function drawMonitor(parent,n){
+  const m=monitorSales(active,n), money=v=>v===null?'N/A':(v/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'});
+  const area=add(parent,'section','','performance');
+  add(area,'h2','Business performance');
+  const stats=add(area,'div','','kpis');
+  function metric(label,value,note){
+    const tile=add(stats,'article');
+    add(tile,'div',label,'tag');add(tile,'div',value,'big');add(tile,'small',note);
+  }
+  if(m.priced){
+    metric('Gross sales',money(m.now),money(m.prior)+' previously');
+    metric('Sales growth',percent(m.growth),money(m.now-m.prior)+' change');
+    metric('Sales per unit',money(m.avg),'Weighted by units sold');
+  }else{
+    const empty=add(stats,'article','','noSales');
+    add(empty,'h2','Sales value unavailable');
+    add(empty,'small','Add a RevenueGBP column with total gross sales per product and week. Unit monitoring still works.');
+  }
+  metric('Unit alerts',m.eligible?fmt(m.alerts.length):'N/A',m.eligible?'Across '+fmt(m.eligible)+' product weeks':'Needs 9 weeks of history');
+  const grid=add(area,'div','',m.priced?'grid':'');
+  function reportTable(card,head,rows){
+    const table=add(add(card,'div','','scroll'),'table'),tr=add(add(table,'thead'),'tr');
+    head.forEach(x=>add(tr,'th',x));
+    const body=add(table,'tbody');
+    for(const row of rows){
+      const line=add(body,'tr');
+      row.forEach(x=>add(line,'td',x));
+    }
+  }
+  if(m.priced){
+    const card=add(grid,'article');
+    add(card,'h2','Top products by gross sales');
+    reportTable(card,['Product','Sales','Change'],m.products.slice(0,5).map(p=>[p.name,money(p.now),money(p.delta)]));
+    add(card,'small',active===snapshot?'Positive merchandise lines only. Returns and cancellations are excluded.':'Gross weekly sales as supplied in the file.');
+  }
+  const card=add(grid,'article');
+  add(card,'h2','Unusual weekly demand');
+  if(m.alerts.length){
+    reportTable(card,['Product','Week','Units','Usual'],m.alerts.slice(0,5).map(r=>[r.name,day(r.i).slice(0,-5),fmt(r.units),fmt(r.base)]));
+    add(card,'small','Showing '+Math.min(m.alerts.length,5)+' of '+m.alerts.length+' alerts by absolute change from the prior eight-week median.');
+    if(m.alerts.length>5){
+      const more=add(card,'details');
+      add(more,'summary','View all alerts');
+      reportTable(more,['SKU','Week','Units','Usual'],m.alerts.map(r=>[r.sku,day(r.i),fmt(r.units),fmt(r.base)]));
+    }
+  }else add(card,'p',m.eligible?'No unusual demand detected in eligible weeks.':'Each check needs eight earlier weeks for that product.');
+  add(area,'p','Alerts flag changes exceeding all three thresholds of 5 units, 25% of the median and 3.5 scaled median absolute deviations. Check stock levels and promotions before drawing conclusions.','muted');
+}
+
+'use strict';
 let reportUrl;
 function comparisonChart(container,weekly,n,start){
   const svgNS='http://www.w3.org/2000/svg';
@@ -817,6 +912,7 @@ function drawOverview(){
     const track=add(item,'div','','track');
     add(track,'div','',row.delta<0?'down':'').style.width=100*Math.abs(row.delta)/(Math.abs(ranked[0].delta)||1)+'%';
   }
+  drawMonitor(box,n);
   const notes=add(box,'article','','notes');
   add(notes,'h2','What to review');
   const brief=retailBrief(a,'gains',n,day);

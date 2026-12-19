@@ -20,7 +20,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 ingest.py
+      - run: python3 ingest.py --check
+      - run: python3 monitor_report.py --check
       - run: node build.cjs
       - run: node --test test.cjs
       - run: python3 check_excel.py
@@ -43,6 +44,7 @@ jobs:
           path: |
             analystai/dist/index.html
             analystai/AnalystAI.xlsx
+            analystai/AnalystAI-Monitor.zip
             analystai/AnalystAI-Forecast.pbix
             analystai/AnalystAI-Forecast.zip
             analystai/forecast-output/
