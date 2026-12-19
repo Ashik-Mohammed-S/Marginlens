@@ -45,6 +45,7 @@ jobs:
             analystai/dist/index.html
             analystai/AnalystAI.xlsx
             analystai/AnalystAI-Monitor.zip
+            analystai/AnalystAI-Monitor.pbix
             analystai/AnalystAI-Forecast.pbix
             analystai/AnalystAI-Forecast.zip
             analystai/forecast-output/

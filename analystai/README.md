@@ -4,6 +4,18 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Gross sales and unusual demand
+
+[Download the four-page Power BI monitor](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix) · [Editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip)
+
+For the four weeks ending 4 December 2011, gross sales across 20 products rose from £71,960.63 to **£99,029.31 (+37.6%)**. Volume rose 41.1%, so average sales per unit fell from £2.19 to £2.13. Changes in product mix can affect that average.
+
+**Gross sales** sum positive merchandise lines at their recorded prices, rounded half up to pence per line. Cancellations, returns and free lines are excluded. The figures do not measure net revenue or profit. GitHub Actions runs `python3 ingest.py --check` against the pinned UCI workbook, checks its SHA-256 digest and reconciles every product-week with data.json and pence.json. Only weekly aggregates reach the dashboard. The archive is historical. The scheduled job rechecks that archive after merge and cannot obtain newer weeks from it.
+
+**Demand alerts** compare each product-week with its preceding eight weeks. An absolute change must exceed five units, 25% of the median and 3.5 times the median absolute deviation scaled by 1.4826. These are review thresholds. The default period has nine alerts across 80 product-weeks. On 7 November, Popcorn Holder sold 3,900 units against a baseline of 1,020.
+
+Power BI opens on Gross sales. Choose Demand alerts to review individual exceptions. Product and period selections are local to each page. In the extracted ZIP, open AnalystAI.pbip and refresh once. Run `python3 monitor_report.py` to rebuild the project and save a new PBIX from Desktop after source changes.
+
 ## Executive overview and forecast questions
 
 Open **Overview** to compare the latest 4, 8, 13 or 26 weeks against the previous equal period. The line chart aligns weeks within each period. The five largest absolute changes include both gains and losses. Select **Download brief** to save an offline HTML report with the current comparison, recommendations and forecast review flag. Open the file in a browser to print or save as PDF. The report contains product names and sales figures. Review imported data before sharing.
@@ -104,7 +116,7 @@ Download the CSV template from the dashboard. Save as UTF-8 CSV or a standard si
 
 Supply one row per SKU per Monday across 8–52 consecutive weeks. Use 1–100 distinct SKUs, consistent names and nonnegative integer counts up to 100 million per row. Enter zero only for confirmed zero sales. SKU codes are case-sensitive letters, digits, dots, hyphens or underscores. Store leading-zero codes as text. Dates must be ISO YYYY-MM-DD or native whole Excel dates using the 1900 system. Only windows with two complete periods are available.
 
-The local reader is for this four-column template, not arbitrary workbooks. Limit 2 MiB per file, 4 MB per expanded XML part, 12 MB total and 128 ZIP entries. No formulas, macros, encrypted files or external workbook links. Copy values to a fresh template or export CSV for unsupported formats. Hidden and filtered rows are included. Numeric cell formatting is ignored.
+Optionally include a fifth RevenueGBP column with nonnegative weekly totals per SKU in pounds, up to two decimal places. Enter 0 for zero units. Without this column the app shows unit alerts only. Limit 2 MiB per file, 4 MB per expanded XML part, 12 MB total and 128 ZIP entries. No formulas, macros, encrypted files or external workbook links. Copy values to a fresh template or export CSV for unsupported formats. Hidden and filtered rows are included. Numeric cell formatting is ignored.
 
 ## Example analysis
 
@@ -112,7 +124,7 @@ Choose the last four weeks and ask “What drove growth?” Across the selected 
 
 ## Boundaries
 
-A small TF-IDF cosine matcher routes English prompts to five calculations (volume, leaders, unit gains, unit losses and peak week). Unknown vocabulary, weak matches and close ties trigger clarification. Matching can still misinterpret phrasing. Check the displayed interpretation and evidence. Select 4, 8, 13 or 26 weeks using the control. Demo comparisons end on 4 Dec 2011. Imports end on the Sunday of the final supplied week. No generative model, free-form SQL, revenue, forecasts or causal inference. Rankings show up to five results with SKU order breaking product ties and chronological order breaking week ties. Peak dates include ties.
+A small TF-IDF cosine matcher routes English prompts to five calculations (volume, leaders, unit gains, unit losses and peak week). Unknown vocabulary, weak matches and close ties trigger clarification. Matching can still misinterpret phrasing. Check the displayed interpretation and evidence. Select 4, 8, 13 or 26 weeks using the control. Demo comparisons end on 4 Dec 2011. Imports end on the Sunday of the final supplied week. The sales question matcher covers units. Overview shows gross sales and the Forecast tab handles next-week estimates. No free-form SQL or causal inference. Rankings show up to five results with SKU order breaking product ties and chronological order breaking week ties. Peak dates include ties.
 
 ## Data and reproducibility
 
