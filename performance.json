@@ -1,0 +1,36 @@
+{
+  "through": "2011-12-04",
+  "currency": "GBP",
+  "products": 20,
+  "periods": [
+    {
+      "weeks": 4,
+      "observations": 160,
+      "current_pence": 9902931,
+      "prior_pence": 7196063,
+      "units": 46426
+    },
+    {
+      "weeks": 8,
+      "observations": 320,
+      "current_pence": 17098994,
+      "prior_pence": 15272450,
+      "units": 79331
+    },
+    {
+      "weeks": 13,
+      "observations": 520,
+      "current_pence": 27052178,
+      "prior_pence": 23946500,
+      "units": 123442
+    },
+    {
+      "weeks": 26,
+      "observations": 1040,
+      "current_pence": 50998678,
+      "prior_pence": 44189648,
+      "units": 224418
+    }
+  ],
+  "source_commit": "f8278ce4c7ae2913bb5d5d07a70a7430e4b94381"
+}
