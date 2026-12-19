@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - run: python3 -m venv "$RUNNER_TEMP/analytics" && "$RUNNER_TEMP/analytics/bin/python" -m pip install -r ../../requirements.txt
       - run: node prepare.cjs
+      - run: node ../cloud/check.mjs
+      - run: node ../cloud/build.cjs && node --input-type=module --check < ../cloud/generated/index.js
       - run: '"$RUNNER_TEMP/analytics/bin/dbt" build --profiles-dir .'
       - run: '"$RUNNER_TEMP/analytics/bin/python" verify.py'
       - run: cat quality.json >> "$GITHUB_STEP_SUMMARY"

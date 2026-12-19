@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qNq9YMXr0xe4o13QXibiBSRncE3+IuLLM6Ej0FcmRvU='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rM/3oBf5wLFnbqXkz7jch+vXpK3ppJxSaaAZ4DYwN2s='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AnalystAI · Retail intelligence</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
@@ -56,7 +56,7 @@ h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wr
 <div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
 <select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
 <section id="overview" aria-label="Executive overview"></section>
-<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix">Power BI monitor</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a></div>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix">Power BI monitor</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a><span id="cloudProof"><!--CLOUD_CHECK--></span></div>
 <div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
 <div class="choices" id="chips"></div>
 <p id="error" role="alert"></p>
@@ -844,6 +844,38 @@ function drawMonitor(parent,n){
 }
 
 'use strict';
+function priorities(items,fit){
+  if(!fit)return [];
+  return items.map(({name,sku,units},i)=>{
+    const base=units.slice(-4).reduce((s,v)=>s+v,0)/4;
+    const predicted=fit.next[i].values[4];
+    const gap=predicted-base;
+    const actual=fit.history.reduce((s,w)=>s+w[i].actual,0);
+    const error=actual?fit.history.reduce((s,w)=>s+Math.abs(w[i].actual-w[i].values[4]),0)/actual:null;
+    const action=error===null||error>.30?'Check missing sales, promotions and unusual orders before changing stock.':
+      gap>0?'Compare stock on hand and incoming deliveries with expected demand.':
+      'Check for stockouts and expiring promotions before reducing replenishment.';
+    return {name,sku,predicted,base,error,gap,action};
+  }).filter(r=>Math.round(r.predicted)!==Math.round(r.base))
+    .sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)).slice(0,3);
+}
+function drawPriorities(box,items,fit){
+  const rows=priorities(items,fit);
+  if(!rows.length)return;
+  const card=add(box,'article','','notes');
+  add(card,'h2','Next week · Stock review');
+  add(card,'small','Largest gaps between the ridge model and the four-week average. This exploratory model may differ from the headline forecast. Check the data first when weighted error exceeds 30% or is unavailable.');
+  for(const r of rows){
+    const line=add(card,'p','','priority');
+    add(line,'strong',r.name+' · '+r.sku);
+    add(line,'span',' — '+quantity(r.predicted)+' units predicted vs '+quantity(r.base)+' recent average. '+r.action);
+    add(line,'br');
+    add(line,'small',fit.span+'-week weighted absolute error · '+(r.error===null?'Unavailable':percent(r.error)));
+  }
+}
+if(typeof module!=='undefined')module.exports={priorities};
+
+'use strict';
 let reportUrl;
 function comparisonChart(container,weekly,n,start){
   const svgNS='http://www.w3.org/2000/svg';
@@ -883,6 +915,7 @@ function drawOverview(){
   const box=el('overview'),n=Number(el('period').value),end=active[0].units.length;
   const a=analyse(active,n,'gains'),loss=analyse(active,n,'losses');
   const current=range(end-n,n),prior=range(end-2*n,n);
+  el('cloudProof').hidden=active!==snapshot;
   box.replaceChildren();
   fit??=demand(active);
   const forecast=fit?quantity(sum(fit.next.map(r=>r.values[fit.best]))):'N/A';
@@ -923,6 +956,7 @@ function drawOverview(){
   }
   if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
   add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
+  drawPriorities(box,active,fit);
   if(reportUrl)URL.revokeObjectURL(reportUrl);
   const markup=executiveBrief(box,current,prior);
   reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));

@@ -31,6 +31,7 @@ try{
     check(!overview.hidden&&overview.textContent.includes('46,426')&&overview.querySelectorAll('polyline').length===2,'overview');
     const briefDoc=()=>new DOMParser().parseFromString(executiveBrief(overview,'current','prior'),'text/html');
     const doc=briefDoc();
+    check(doc.querySelectorAll('.priority').length===3,'stock review in export');
     check(doc.querySelectorAll('polyline').length===2&&doc.body.textContent.includes('46,426')&&doc.body.textContent.includes('Review before ordering')&&!doc.querySelector('script,form,a,iframe'),'offline brief');
     check(doc.body.textContent.includes('99,029.31')&&doc.body.textContent.includes('9 alerts'),'gross sales and unit alerts');
     const saved=el('saveReport').href;

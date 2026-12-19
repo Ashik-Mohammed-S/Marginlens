@@ -38,6 +38,7 @@ function drawOverview(){
   const box=el('overview'),n=Number(el('period').value),end=active[0].units.length;
   const a=analyse(active,n,'gains'),loss=analyse(active,n,'losses');
   const current=range(end-n,n),prior=range(end-2*n,n);
+  el('cloudProof').hidden=active!==snapshot;
   box.replaceChildren();
   fit??=demand(active);
   const forecast=fit?quantity(sum(fit.next.map(r=>r.values[fit.best]))):'N/A';
@@ -78,6 +79,7 @@ function drawOverview(){
   }
   if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
   add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
+  drawPriorities(box,active,fit);
   if(reportUrl)URL.revokeObjectURL(reportUrl);
   const markup=executiveBrief(box,current,prior);
   reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));

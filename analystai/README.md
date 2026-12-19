@@ -4,6 +4,29 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## From weekly sales to a stock review
+
+The public demo checks [four reporting windows](https://analystai-retail.mohammedsashik57.chatgpt.site/api/performance) against a hosted D1 database. The first request loads the 1,040 public product-weeks. Subsequent requests check row counts, current units and current and prior gross sales in pence. A failed check returns HTTP 503 from the API and leaves the embedded dashboard available. Visitor imports stay in the browser.
+
+The overview flags up to three products with the largest absolute gaps between next week's ridge estimate and the recent four-week mean. The stock review uses fixed action rules and per-product holdout error. Above 30% weighted absolute error or with zero actual volume, investigate data quality first. The headline forecast separately selects a model on validation data. These are historical scenarios, with no inventory, lead times or purchase orders.
+
+### Reproduce the warehouse
+
+From this directory with Node 24 and the repository's Python dependencies installed, run the following commands.
+
+```sh
+node build.cjs
+node --test test.cjs
+node warehouse/prepare.cjs
+node cloud/check.mjs
+node cloud/build.cjs
+cd warehouse
+dbt build --profiles-dir .
+python verify.py
+```
+
+GitHub Actions builds DuckDB from the public snapshot, runs dbt tests and independently compares SQL totals and alert counts with the browser logic. Download **analystai-warehouse** from the successful run for DuckDB, Parquet and the quality report. The cloud build emits a separate ES module in cloud/generated. Bind D1 as DB and apply cloud/drizzle/0000_sales.sql to a new database before deployment. The offline build requires neither service. Weekly checks revalidate the historical snapshot.
+
 ## Gross sales and unusual demand
 
 [Download the four-page Power BI monitor](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix) · [Editable project](https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip)

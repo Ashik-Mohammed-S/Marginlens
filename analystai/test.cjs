@@ -219,3 +219,18 @@ test('optional weekly GBP is parsed in pence and missing amounts fail closed',()
     const copy=structuredClone(rows);copy[1][4]=invalid;assert.throws(()=>weeklyData(copy));
   }
 });
+
+test('ridge recommendations use per-product holdout error and omit flat signals',()=>{
+  const {priorities}=require('./advice.js');
+  const items=[10,10,10,10].map((u,sku)=>({sku,units:Array(4).fill(u)}));
+  const row=v=>({values:[0,0,0,0,v],actual:10});
+  const fit={next:[15,1,10,25].map(row),history:[[row(11),row(12),row(10),{...row(0),actual:0}]]};
+  const result=priorities(items,fit);
+  assert.deepEqual(result.map(x=>x.sku),[3,1,0]);
+  assert.match(result[0].action,/missing/);
+  assert.match(result[1].action,/stockouts/);
+  assert.match(result[2].action,/deliveries/);
+  fit.history[0][0]=row(14);
+  assert.match(priorities(items,fit)[2].action,/missing/);
+  assert.deepEqual(priorities(items,null),[]);
+});
