@@ -1,15 +1,40 @@
 name: AnalystAI
 on:
   push:
-    paths: ['analystai/**', '.github/workflows/analystai.yml']
+    paths: ['requirements.txt', 'analystai/**', '.github/workflows/analystai.yml']
   pull_request:
-    paths: ['analystai/**', '.github/workflows/analystai.yml']
+    paths: ['requirements.txt', 'analystai/**', '.github/workflows/analystai.yml']
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: analystai/warehouse
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv "$RUNNER_TEMP/analytics" && "$RUNNER_TEMP/analytics/bin/python" -m pip install -r ../../requirements.txt
+      - run: node prepare.cjs
+      - run: '"$RUNNER_TEMP/analytics/bin/dbt" build --profiles-dir .'
+      - run: '"$RUNNER_TEMP/analytics/bin/python" verify.py'
+      - run: cat quality.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: analystai-warehouse
+          path: |
+            analystai/warehouse/analystai.duckdb
+            analystai/warehouse/performance.parquet
+            analystai/warehouse/quality.json
+          if-no-files-found: error
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -59,7 +84,7 @@ jobs:
           path: analystai/dist
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANALYSTAI_PAGES == 'true'
-    needs: verify
+    needs: [verify, warehouse]
     runs-on: ubuntu-latest
     permissions:
       pages: write

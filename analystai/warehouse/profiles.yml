@@ -1,0 +1,7 @@
+analystai:
+  target: ci
+  outputs:
+    ci:
+      type: duckdb
+      path: analystai.duckdb
+      threads: 2

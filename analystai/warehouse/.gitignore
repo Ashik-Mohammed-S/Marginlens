@@ -1,0 +1,9 @@
+target/
+logs/
+seeds/
+*.duckdb*
+*.parquet
+expected.json
+facts.json
+quality.json
+.user.yml
