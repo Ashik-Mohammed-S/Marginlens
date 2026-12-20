@@ -16,7 +16,7 @@ const result=await summary({prepare(sql){
 }},JSON.parse(read('warehouse/facts.json')),JSON.parse(read('warehouse/expected.json')));
 db.close();
 
-const files=["AnalystAI.xlsx","AnalystAI.pbix","AnalystAI-PowerBI.zip","AnalystAI-Monitor.pbix","AnalystAI-Monitor.zip","AnalystAI-Forecast.pbix","AnalystAI-Forecast.zip"];
+const files=["AnalystAI-EU.pbix","AnalystAI-EU-Project.zip","AnalystAI.xlsx","AnalystAI.pbix","AnalystAI-PowerBI.zip","AnalystAI-Monitor.pbix","AnalystAI-Monitor.zip","AnalystAI-Forecast.pbix","AnalystAI-Forecast.zip"];
 mkdirSync('pages',{recursive:true});
 for(const name of files){
   assert.equal(readFileSync(name).subarray(0,2).toString(),'PK');

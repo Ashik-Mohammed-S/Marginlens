@@ -4,6 +4,16 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## EU retail in Power BI
+
+[Open the October 2026 PBIX](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-EU.pbix) · [Download the editable project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-EU-Project.zip)
+
+Use EU retail outlook to compare the index with its rolling forecast and the previous month. Forecast accuracy compares mean absolute error, signed bias and the preceding year. Read monthly rows individually. A small projected change within typical forecast error calls for holding the base plan. The recommendations are planning prompts based on aggregate volumes.
+
+The PBIX contains a saved snapshot. The market job rebuilds the project in the analystai-market artifact from the latest validated Eurostat pull. Extract the project ZIP into a new folder, open AnalystAI.pbip and select Refresh to calculate the embedded series. Desktop refresh uses that package's data. Replacing the published PBIX requires saving a new copy from Desktop. No Power BI Service schedule is configured.
+
+Run `python eu_report.py --snapshot` to reproduce the bundled project or pass `--input market-output/series.json` to use the latest pull. The experimental direct web connector in market/retail.pq requires anonymous access and has not been verified end to end in Desktop. The packaged reports do not depend on that connection.
+
 ## Monthly EU retail volume
 
 [Open the forecast and download the CSV](https://ashik-mohammed-s.github.io/Marginlens/market.html). This separate market view checks [Eurostat sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/) when opened. It uses adjusted EU27 retail sales volume excluding vehicles, indexed to 2021. No uploaded data is used. The saved series covers January 2019 through October 2026 and remains available if the API fails.
@@ -124,7 +134,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, seven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, nine public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 
