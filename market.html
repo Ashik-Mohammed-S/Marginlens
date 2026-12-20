@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZniRFj7xaZs8ycBNps0zjTDzNxD2WpUZfDOTp2XNCDk='; connect-src https://ec.europa.eu; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · EU retail forecast</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f5;margin:0;font:16px/1.5 system-ui,sans-serif;color:#143f37}main{max-width:1040px;width:92%;margin:28px auto 56px}
+nav,header,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+a,button{color:#08654d;font:600 14px system-ui;cursor:pointer}button,.primary{border:1px solid #b6d2ca;background:white;padding:11px 15px;border-radius:8px}.primary{color:white;background:#096b57;text-decoration:none}button:disabled{opacity:.6}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;margin:22px 0 0}p{margin:6px 0 14px;color:#486660}h2{font-size:19px;margin:0 0 8px}
+#status,small,footer{font-size:14px;color:#486660}#status{margin:12px 0 18px}
+.grid,.story{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}.story{grid-template-columns:2fr 1fr}
+article,details{min-width:0;border-radius:14px;padding:20px;background:white;border:1px solid #dbe7e1}
+strong{display:block;font-size:34px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;margin-top:12px;fill:#486660;font:14px system-ui}
+summary{cursor:pointer;font-weight:650}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{border-bottom:1px solid #e3ece8;text-align:right;padding:8px 4px}td:first-child,th:first-child{text-align:left}
+footer{margin-top:22px}footer p{max-width:890px}
+@media(max-width:740px){.story{grid-template-columns:1fr}.grid{gap:6px}.grid article{padding:10px}strong{font-size:23px}.grid small{font-size:12px;display:block}.grid small:first-child{min-height:38px}article,details{padding:12px}table{font-size:12px}td,th{padding:8px 2px}}
+</style></head><body><main>
+<nav><a href="./">← AnalystAI overview</a><a href="reports.html">Report downloads</a></nav>
+<header><h1>EU retail volume</h1><div class="tools"><button id="check">Refresh</button><a class="primary" id="csv" download>Download CSV</a></div></header>
+<p>Monthly sales volume excluding motor vehicles and motorcycles. Seasonally and calendar adjusted, with 2021 set to 100.</p>
+<div role="status" id="status"></div>
+<div class="grid">
+<article><small id="latest"></small><strong id="value"></strong><small id="growth"></small></article>
+<article><small id="next"></small><strong id="forecast"></strong><small id="model"></small></article>
+<article><small>12-month MAE¹</small><strong id="mae"></strong><small id="base"></small></article>
+</div>
+<div class="story"><article><h2>One month ahead</h2>
+<small><b style="color:#00745e">━ Actual</b> &nbsp; <b style="color:#af591a">┄ Forecast</b> &nbsp; · &nbsp; Index points</small>
+<svg id="chart" viewBox="0 0 632 232" role="img" aria-label="Actual and forecast indices over 12 months. Values are listed below."></svg>
+</article><article><h2 id="flag"></h2><p id="detail"></p><small>Review when error exceeds the last-value baseline or rises more than 25% from the previous 12 months.</small></article></div>
+<details><summary>Monthly forecast results</summary><table><thead><tr><th>Month</th><th>Actual</th><th>Forecast</th><th>Abs. error</th><th>Window</th></tr></thead><tbody id="results"></tbody></table></details>
+<footer><p>¹ Mean absolute error in index points. Each month the model selects the 1, 3, 6 or 12-month average with the lowest error over the preceding 12 months. Ties favour shorter windows. Backtests use the latest revised series and can change after revisions.</p>
+<p>Source · <a href="https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/">Eurostat, sts_trtu_m</a> · EU27_2020 · G47 · VOL_SLS · SCA · I21. AnalystAI calculates the forecasts. This market series is separate from the 2011 product sample.</p>
+<p>On opening, this page requests the public index from Eurostat. A failed refresh preserves the last verified series. The CSV includes a final forecast row with no actual value.</p></footer>
+</main><script>'use strict';
+const SNAPSHOT=[["2019-01",94.5],["2019-02",94.8],["2019-03",94.6],["2019-04",95.5],["2019-05",94.4],["2019-06",95.6],["2019-07",95.5],["2019-08",95.8],["2019-09",95.8],["2019-10",95.7],["2019-11",96.1],["2019-12",96.4],["2020-01",97.2],["2020-02",97.8],["2020-03",87.5],["2020-04",78.6],["2020-05",92.1],["2020-06",96.7],["2020-07",96.6],["2020-08",99.6],["2020-09",98.4],["2020-10",99.7],["2020-11",94],["2020-12",97.8],["2021-01",92.8],["2021-02",96.3],["2021-03",98.9],["2021-04",96.2],["2021-05",100.7],["2021-06",102.7],["2021-07",101.3],["2021-08",101.8],["2021-09",101.6],["2021-10",102.8],["2021-11",102.6],["2021-12",102.1],["2022-01",102.1],["2022-02",102.8],["2022-03",102.9],["2022-04",102.5],["2022-05",102.5],["2022-06",101.5],["2022-07",101.2],["2022-08",101.3],["2022-09",102.3],["2022-10",100.6],["2022-11",100.7],["2022-12",100.1],["2023-01",100.3],["2023-02",99.9],["2023-03",99.2],["2023-04",99.3],["2023-05",99.8],["2023-06",100.1],["2023-07",99.9],["2023-08",99.1],["2023-09",99.2],["2023-10",99.5],["2023-11",100],["2023-12",99.6],["2024-01",99.8],["2024-02",100.4],["2024-03",100.5],["2024-04",100.5],["2024-05",100.8],["2024-06",100],["2024-07",100.7],["2024-08",101.8],["2024-09",102.3],["2024-10",101.9],["2024-11",102],["2024-12",102],["2025-01",102.4],["2025-02",102.7],["2025-03",102.6],["2025-04",103.8],["2025-05",103.1],["2025-06",103.8],["2025-07",103.7],["2025-08",103.6],["2025-09",104],["2025-10",104.3],["2025-11",104.4],["2025-12",104.5],["2026-01",104.6],["2026-02",104.1],["2026-03",105.3],["2026-04",104.8],["2026-05",105.3],["2026-06",105.5],["2026-07",104.9],["2026-08",105.3],["2026-09",104.8],["2026-10",105.1]];
+const endpoint='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?lang=en&freq=M&indic_bt=VOL_SLS&nace_r2=G47&unit=I21&s_adj=SCA&geo=EU27_2020&sinceTimePeriod=2019-01';
+const month=i=>new Date(Date.UTC(2019,i,1)).toISOString().slice(0,7);
+function validate(rows){
+  if(!Array.isArray(rows)||rows.length<60||rows.length>600)throw Error('Invalid retail history length');
+  if(rows.some((r,i)=>!Array.isArray(r)||r.length!==2||r[0]!==month(i)||!Number.isFinite(r[1])||r[1]<=0||r[1]>500))throw Error('Missing or invalid monthly index');
+  if(rows.at(-1)[0]>=new Date().toISOString().slice(0,7))throw Error('Incomplete month');
+  return rows;
+}
+function parse(data){
+  const dims={freq:'M',indic_bt:'VOL_SLS',nace_r2:'G47',unit:'I21',s_adj:'SCA',geo:'EU27_2020'};
+  if(data.id.length!==7||!data.id.includes('time'))throw Error('Unexpected dimensions');
+  for(const [k,v] of Object.entries(dims)){
+    if(data.size[data.id.indexOf(k)]!==1||data.dimension[k].category.index[v]!==0)throw Error('Unexpected series '+k);
+  }
+  const times=Object.entries(data.dimension.time.category.index).sort((a,b)=>a[1]-b[1]);
+  const rows=times.map(([date,i])=>[date,data.value[i]]);
+  while(rows.length&&rows.at(-1)[1]==null)rows.pop();
+  return validate(rows);
+}
+async function refresh(){
+  const r=await fetch(endpoint,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'});
+  if(!r.ok)throw Error('Eurostat HTTP '+r.status);
+  const s=await r.text();
+  if(s.length>500000)throw Error('Unexpected response size');
+  return parse(JSON.parse(s));
+}
+
+
+
+const windows=[1,3,6,12];
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const estimate=(y,t,k)=>mean(y.slice(t-k,t));
+const error=(y,t,k)=>Math.abs(y[t]-estimate(y,t,k));
+function choose(y,t){
+  // At origin t, all validation targets are strictly earlier than t.
+  const scores=windows.map(k=>({k,mae:mean(Array.from({length:12},(_,i)=>error(y,t-12+i,k)))}));
+  return scores.sort((a,b)=>a.mae-b.mae||a.k-b.k)[0].k;
+}
+function analyse(rows){
+  validate(rows);
+  const y=rows.map(r=>r[1]),n=y.length;
+  const history=rows.map(([date,actual],i)=>{
+    if(i<24)return {date,actual};
+    const k=choose(y,i),forecast=estimate(y,i,k);
+    return {date,actual,k,forecast,abs:Math.abs(actual-forecast),baseline:error(y,i,1)};
+  });
+  const recent=history.slice(-12),mae=mean(recent.map(x=>x.abs));
+  const baseline=mean(recent.map(x=>x.baseline)),k=choose(y,n);
+  const previous=mean(history.slice(-24,-12).map(x=>x.abs));
+  const alert=mae>baseline+1e-9||mae>previous*1.25+1e-9;
+  return {history,recent,mae,baseline,previous,alert,k,next:month(n),forecast:estimate(y,n,k),
+    growth:100*(y.at(-1)/y.at(-13)-1),last:month(n-1),value:y.at(-1)};
+}
+function exportText(m){
+  const f=x=>x===undefined?'':x.toFixed(4);
+  return ['Month,ActualIndex,WindowMonths,ForecastIndex,AbsoluteError,LastValueError',
+    ...m.history.map(r=>[r.date+'-01',r.actual,r.k,f(r.forecast),f(r.abs),f(r.baseline)].join(',')),
+    [m.next+'-01','',m.k,f(m.forecast),'',''].join(',')].join('\r\n')+'\r\n';
+}
+
+
+
+const node=id=>document.getElementById(id);
+const set=(id,text)=>node(id).textContent=text;
+const label=d=>new Date(d+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+const f=n=>n.toFixed(2);
+let active=SNAPSHOT,download;
+function render(rows,status){
+  const m=analyse(rows);
+  const old=month(rows.length+2)<new Date().toISOString().slice(0,7);
+  set('status',status+' · '+rows.length+' months through '+label(m.last)+(old?' · Publication lag exceeds three months. Check the source.':''));
+  set('latest',label(m.last));set('value',m.value.toFixed(1));
+  set('growth',(m.growth>=0?'+':'')+f(m.growth)+'% year over year');
+  set('next',label(m.next)+' estimate');set('forecast',f(m.forecast));
+  set('model',m.k===1?'Last observed value':m.k+'-month moving average');
+  set('mae',f(m.mae));set('base','Last-value baseline '+f(m.baseline));
+  const diff=m.baseline-m.mae;
+  set('flag',m.alert?'Review forecast accuracy':'Within monitoring limits');
+  node('flag').style.color=m.alert?'#934414':'#08654d';
+  set('detail','Mean absolute error was '+f(m.mae)+' index points, compared with '+f(m.previous)+' over the preceding 12 months. '+(Math.abs(diff)<0.005?'The forecast matched the baseline to two decimals.':'The forecast averaged '+f(Math.abs(diff))+' points '+(diff>0?'less':'more')+' error than the baseline.'));
+  const body=node('results');body.replaceChildren();
+  for(const r of [...m.recent].reverse()){
+    const tr=document.createElement('tr');body.append(tr);
+    for(const value of [label(r.date),f(r.actual),f(r.forecast),f(r.abs),r.k+' mo']){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+  }
+  const svg=node('chart'),ns='http://www.w3.org/2000/svg';
+  svg.replaceChildren();
+  const draw=(tag,props,t='')=>{
+    const n=document.createElementNS(ns,tag);
+    for(const [k,v] of Object.entries(props))n.setAttribute(k,v);
+    n.textContent=t;svg.append(n);return n;
+  };
+  const series=m.recent.flatMap(r=>[r.actual,r.forecast]);
+  const lo=Math.floor(Math.min(...series)*2-0.2)/2,hi=Math.ceil(Math.max(...series)*2+0.2)/2;
+  const x=i=>58+49*i,y=v=>192-172*(v-lo)/(hi-lo);
+  for(let i=0;i<=4;i++){
+    const v=lo+i*(hi-lo)/4;
+    draw('line',{x1:56,x2:597,y1:y(v),y2:y(v),stroke:'#dbe6e2'});
+    draw('text',{x:49,y:y(v)+5,'text-anchor':'end'},f(v));
+  }
+  for(const i of [0,3,6,9,11])draw('text',{x:x(i),y:218,'text-anchor':'middle'},label(m.recent[i].date).replace(' 20',' ’'));
+  for(const [key,color] of [['forecast','#af591a'],['actual','#00745e']]){
+    draw('polyline',{points:m.recent.map((r,i)=>x(i)+','+y(r[key])).join(' '),fill:'none',stroke:color,'stroke-width':3,'stroke-dasharray':key==='forecast'?'7 5':'none'});
+    m.recent.forEach((r,i)=>draw('circle',{cx:x(i),cy:y(r[key]),r:4,fill:color}));
+  }
+  if(download)URL.revokeObjectURL(download);
+  download=URL.createObjectURL(new Blob([exportText(m)],{type:'text/csv;charset=utf-8'}));
+  node('csv').href=download;node('csv').download='EU-retail-'+m.last+'.csv';
+}
+async function update(){
+  node('check').disabled=true;
+  try{
+    const rows=await refresh();
+    if(rows.length<active.length)throw Error('Source moved backwards');
+    active=rows;render(rows,'Checked with Eurostat');
+  }catch{
+    render(active,'Refresh unavailable · showing last verified data');
+  }finally{node('check').disabled=false}
+}
+render(active,'Checking Eurostat · saved data');
+node('check').onclick=update;
+update();
+</script></body></html>
