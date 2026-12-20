@@ -14,7 +14,7 @@ START = date(2010, 12, 6)
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 
 
-def records(payload):
+def records(payload, columns='ABCDEF'):
     with zipfile.ZipFile(io.BytesIO(payload)) as book:
         if sum(x.file_size for x in book.infolist()) > 600_000_000:
             raise ValueError('Workbook exceeds expansion limit')
@@ -26,12 +26,12 @@ def records(payload):
                 fields = {}
                 for cell in row:
                     column = cell.get('r')[0]
-                    if column not in 'ABCDEF':
+                    if column not in columns:
                         continue
                     value = cell.findtext(NS+'v', '')
                     fields[column] = strings[int(value)] if cell.get('t') == 's' else value
                 row.clear()
-                yield tuple(fields.get(k, '').strip() for k in 'ABCDEF')
+                yield tuple(fields.get(k, '').strip() for k in columns)
 
 
 URL = 'https://archive.ics.uci.edu/static/public/352/online+retail.zip'
