@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BRjkdHrAM7RaKM33zBxAIgEQv8rG/UrhfWaNZyC+jUo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Customer retention</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1170px;padding:24px;background:#f2f6f5;color:#143b3c;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+nav,.grid,.row{display:flex;gap:16px;flex-wrap:wrap}nav a:first-child{margin-right:auto}a{color:#096455;font-weight:650}header{background:#103a3d;color:white;padding:clamp(20px,4vw,42px);border-radius:20px;margin:22px 0 16px}
+small{font-weight:700;letter-spacing:.07em;color:#88dfc5}h1{font-size:clamp(30px,4vw,50px);line-height:1.1;letter-spacing:-.04em;margin:16px 0}h2{margin:0 0 12px;font-size:21px}p{margin:10px 0 16px}header p{color:#daede9;max-width:760px}header b{display:block;font-size:26px}.row>div{flex:1 1 140px}
+section,details{background:white;border:1px solid #d7e4e1;border-radius:16px;padding:22px;margin-bottom:16px;min-width:0}section{flex:1 1 360px}.wide{flex:1.35 1 450px}
+button,select{font:inherit;color:inherit;cursor:pointer;width:100%;border:1px solid #b9cfca;background:white;border-radius:9px;padding:10px;text-align:left}button{margin:4px 0;display:grid;grid-template-columns:minmax(120px,1fr) 1fr 55px;align-items:center;gap:10px}button[aria-pressed=true]{background:#e5f7ef;border-color:#087860}button strong{text-align:right}i,em{height:11px;background:#e3ecea;border-radius:3px;display:block}em{background:#117c69}label{display:block;font-weight:650;margin:10px 0}input{accent-color:#087460;width:100%;margin:0}output{float:right}summary{cursor:pointer;font-weight:bold}.value{font-size:32px;color:#006b54;display:block}#stats{border-block:1px solid #dde8e5;padding:12px 0}#stats b{display:block;font-size:21px}#stats div{flex-basis:95px}footer{font-size:14px}
+@media(max-width:600px){body{padding:12px;font-size:14px}section{padding:14px}button{grid-template-columns:110px 1fr 49px;padding:8px;gap:5px}.row>div{flex-basis:105px}nav{gap:10px}}
+</style>
+<nav><a href="./">← AnalystAI</a><a href="AnalystAI-Customers.pbix" download>Power BI ↓</a><a href="reports.html">All reports</a></nav>
+<header><small>RETAIL / CUSTOMER RETENTION</small><h1>Who came back to buy again?</h1><p>We grouped shoppers by their first 39 weeks of purchases across 20 products, then tracked who returned from 5 September to 4 December 2011.</p><div class="row" id="totals"></div></header>
+<div class="grid"><section class="wide"><h2>Repeat purchase rate</h2>Choose a segment to see buying patterns and estimated value.<div id="chart"></div><p id="insight"></p><div class="row" id="stats"></div></section>
+<section><h2 id="title"></h2><span>Estimated 12-month gross profit per buyer</span><b class="value" id="amount" aria-live="polite"></b>
+<label for="margin">Gross margin <output id="m"></output></label><input type="range" id="margin" min="0" max="100" value="35">
+<label for="persist">Quarterly spend retained <output id="q"></output></label><input type="range" id="persist" min="0" max="100" value="80">
+<p>Scenario based on the observed 13-week sales per original buyer. Each following quarter retains the selected share of the previous quarter’s spend. Seasonal sales can inflate this estimate.</p><button id="reset" style="display:block;text-align:center">Reset assumptions</button></section></div>
+<section><h2>What else might a shopper like?</h2><div class="grid"><div style="flex:1 1 280px;min-width:0"><label for="product">Product already purchased</label><select id="product"></select></div><div style="flex:1.4 1 360px" aria-live="polite"><b id="other" style="font-size:20px"></b><p id="why"></p></div></div>Suggestions use the strongest association with at least 20 shared buyers, including purchases on separate visits. Test the pairing before assuming a sales increase.</section>
+<details><summary>Segment rules, calculations and limits</summary>
+<p>For 6 December 2010 through 4 September 2011, recency is days since last purchase as of 5 September. Frequency counts distinct invoices. Monetary value is gross spend in GBP. Only identified buyers with positive quantities and prices on non-cancelled invoices qualify. Returns are excluded. Later sales include only the original buyers.</p>
+<p>Over 90 days inactive means lapsed for one invoice and at risk for multiple invoices. Among the rest, one invoice means recent single. Champions spent at least £100 on four or more invoices and bought within 45 days. Remaining shoppers are repeat buyers.</p>
+<p>The CLV proxy sums four quarters of gross profit starting at the observed quarterly average, including zero spend for non-returners. It excludes acquisition costs, discounting and returns. Lift divides the share of selected buyers who also bought the suggestion by its share among all buyers. Recommendations use only the first 39 weeks.</p></details>
+<footer>Historical sample · <a href="https://doi.org/10.24432/C5BW33">Daqing Chen, UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Aggregated for AnalystAI</footer>
+<script>
+const {groups,links,names}={"groups":{"At risk":{"customers":300,"days":40283,"orders":735,"sales":5515621,"returned":138,"later":1213684},"Champions":{"customers":330,"days":6174,"orders":2767,"sales":34196859,"returned":284,"later":11696782},"Lapsed singles":{"customers":771,"days":135572,"orders":771,"sales":3957604,"returned":226,"later":1291694},"Recent singles":{"customers":362,"days":17286,"orders":362,"sales":1736413,"returned":126,"later":1083932},"Repeat buyers":{"customers":618,"days":27117,"orders":1836,"sales":11581128,"returned":354,"later":3411422}},"links":[["85123A","82482",671,322,167],["22423","22720",674,476,196],["85099B","22386",457,282,216],["47566","82482",602,322,116],["20725","20727",430,340,231],["84879","82482",460,322,90],["22720","22960",476,433,187],["21212","22961",491,418,161],["22383","20728",345,367,224],["22457","22469",439,394,142],["22386","21931",282,252,125],["21931","22411",252,264,120],["22197","20727",271,340,69],["22469","82482",394,322,110],["20727","22383",340,345,195],["22411","21931",264,252,120],["22960","22961",433,418,196],["22961","22960",418,433,196],["82482","22469",322,394,110],["20728","22383",367,345,224]],"names":{"20725":"Lunch Bag Red Retrospot","20727":"Lunch Bag  Black Skull.","20728":"Lunch Bag Cars Blue","21212":"Pack Of 72 Retrospot Cake Cases","21931":"Jumbo Storage Bag Suki","22197":"Popcorn Holder","22383":"Lunch Bag Suki Design","22386":"Jumbo Bag Pink Polkadot","22411":"Jumbo Shopper Vintage Red Paisley","22423":"Regency Cakestand 3 Tier","22457":"Natural Slate Heart Chalkboard","22469":"Heart Of Wicker Small","22720":"Set Of 3 Cake Tins Pantry Design","22960":"Jam Making Set With Jars","22961":"Jam Making Set Printed","47566":"Party Bunting","82482":"Wooden Picture Frame White Finish","84879":"Assorted Colour Bird Ornament","85123A":"White Hanging Heart T-Light Holder","85099B":"Jumbo Bag Red Retrospot"}};
+const el=id=>document.getElementById(id), gbp=x=>x.toLocaleString('en-GB',{style:'currency',currency:'GBP'}), pct=x=>(100*x).toFixed(1)+'%',num=x=>x.toLocaleString('en-GB');
+const sum=k=>Object.values(groups).reduce((s,g)=>s+g[k],0), N=sum('customers');
+function tiles(id,values){
+ el(id).replaceChildren();
+ for(const [label,value] of Object.entries(values)){
+  const box=document.createElement('div'),b=document.createElement('b');
+  b.textContent=value;box.append(label,b);el(id).append(box);
+ }
+}
+tiles('totals',{'Original buyers':num(N),'Bought again':num(sum('returned')),'Return rate':pct(sum('returned')/N),'13-week gross sales':gbp(sum('later')/100)});
+let selected;
+function estimate(){
+ const g=groups[selected],r=el('persist').value/100,m=el('margin').value/100;
+ el('m').value=el('margin').value+'%';el('q').value=el('persist').value+'%';
+ el('amount').textContent=gbp(g.later/100/g.customers*m*(1+r+r*r+r*r*r));
+}
+function choose(key){
+ selected=key;const g=groups[key],n=g.customers;
+ for(const b of el('chart').children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+ el('insight').textContent=g.returned+' of '+n+' '+key.toLowerCase()+' bought again, generating '+gbp(g.later/100)+' in 13 weeks.';
+ el('title').textContent=key+' · CLV scenario';
+ tiles('stats',{'Avg days since purchase':(g.days/n).toFixed(1),'Orders per buyer':(g.orders/n).toFixed(2),'Spend per buyer':gbp(g.sales/100/n)});
+ estimate();
+}
+for(const [key,g] of Object.entries(groups).sort((a,b)=>b[1].returned/b[1].customers-a[1].returned/a[1].customers)){
+ const b=document.createElement('button'),bar=document.createElement('i'),fill=document.createElement('em'),v=document.createElement('strong');
+ b.dataset.key=key;v.textContent=fill.style.width=pct(g.returned/g.customers);bar.append(fill);b.append(key,bar,v);b.onclick=()=>choose(key);el('chart').append(b);
+}
+el('margin').oninput=el('persist').oninput=estimate;
+el('reset').onclick=()=>{el('margin').value=35;el('persist').value=80;estimate()};
+choose('Champions');
+for(const [a] of links)el('product').add(new Option(names[a],a));
+el('product').onchange=()=>{
+ const [a,b,x,y,z]=links.find(row=>row[0]===el('product').value);
+ el('other').textContent=names[b];
+ el('why').textContent=z+' of '+x+' buyers also bought this item ('+pct(z/x)+'), compared with '+pct(y/N)+' overall. That is '+(z*N/x/y).toFixed(2)+'× the overall rate.';
+};
+el('product').onchange();
+</script></html>
