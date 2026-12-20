@@ -16,7 +16,7 @@ const result=await summary({prepare(sql){
 }},JSON.parse(read('warehouse/facts.json')),JSON.parse(read('warehouse/expected.json')));
 db.close();
 
-const files=["AnalystAI-EU.pbix","AnalystAI-EU-Project.zip","AnalystAI.xlsx","AnalystAI.pbix","AnalystAI-PowerBI.zip","AnalystAI-Monitor.pbix","AnalystAI-Monitor.zip","AnalystAI-Forecast.pbix","AnalystAI-Forecast.zip"];
+const files=["AnalystAI-Inventory.zip","AnalystAI-EU.pbix","AnalystAI-EU-Project.zip","AnalystAI.xlsx","AnalystAI.pbix","AnalystAI-PowerBI.zip","AnalystAI-Monitor.pbix","AnalystAI-Monitor.zip","AnalystAI-Forecast.pbix","AnalystAI-Forecast.zip"];
 mkdirSync('pages',{recursive:true});
 for(const name of files){
   assert.equal(readFileSync(name).subarray(0,2).toString(),'PK');
@@ -29,7 +29,7 @@ const html=read('dist/index.html')
   .replace(/href="https:\/\/github.com\/Ashik-Mohammed-S\/Marginlens\/raw\/[^"]+\/analystai\/(AnalystAI[^"]+)"/g,
     (_,file)=>{assert(files.includes(file));return 'download href="'+file+'"'})
   .replace('<!--CLOUD_CHECK-->','<a href="performance.json">Verified sample totals (JSON)</a>')
-  .replace('<div id="actions">','<div id="actions"><a href="market.html">EU retail forecast →</a>')
+  .replace('<div id="actions">','<div id="actions"><a href="inventory.html">Plan inventory →</a><a href="market.html">EU retail forecast →</a>')
   .replace('>Monitor project</a>','>Monitor project</a><a href="reports.html">All downloads →</a>');
 assert(!html.includes('chatgpt.site')&&!html.includes('/raw/'));
 assert(html.includes('href="reports.html"')&&html.includes('href="performance.json"'));
@@ -41,5 +41,6 @@ const reports=read('reports.html').replaceAll('\r\n','\n');
 assert.deepEqual([...reports.matchAll(/download href="([^"]+)"/g)].map(x=>x[1]).sort(),files.slice().sort());
 out('reports.html',reports);
 await import('./market/build.mjs');
-assert.deepEqual(readdirSync('pages').sort(),[...files,'market.html','index.html','reports.html','.nojekyll','performance.json'].sort());
+await import('./inventory/build.cjs');
+assert.deepEqual(readdirSync('pages').sort(),[...files,'inventory.html','market.html','index.html','reports.html','.nojekyll','performance.json'].sort());
 console.log('Pages release verified',files.length,'downloads and',result.periods.length,'SQL windows');

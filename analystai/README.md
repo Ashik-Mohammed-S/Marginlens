@@ -4,6 +4,18 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Weekly replenishment under a fixed budget
+
+[Plan inventory](https://ashik-mohammed-s.github.io/Marginlens/inventory.html) · [Editable Power BI project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.zip)
+
+This historical exercise uses the week of 5 December 2011. For each of 20 products, the starting stock is half the unrounded 13-week forecast rounded to whole units. Initial inbound units are zero. Price is gross sales divided by units over the same 13 weeks. Simulated cost is 65% of the rounded selling price, rounded to pence. Actual stock and procurement costs are unavailable. Review assumptions before using the scenario. No orders are placed.
+
+The bounded knapsack solver maximises incremental gross profit against buying nothing, constrained by whole units, the cash budget and demand gaps. A sliding maximum per cost remainder keeps runtime proportional to product count times budget in pence. Unit costs at or above selling price receive no orders. Similar margin rates and rounding can produce equally profitable allocations. The objective does not enforce minimum fill rates or supplier packs. Demand is rounded by product, so totals can differ from the headline by one unit.
+
+The downside keeps purchases fixed and reduces planned demand by 20%. Existing inventory sells first. Unsold purchases remain at cost. Gross profit excludes distribution, carrying costs and write-downs. The CSV reflects only the last calculated inputs. Edits stay in memory.
+
+Extract the ZIP, open AnalystAI.pbip and select Refresh. Each page has its own budget / demand selector. Nine precomputed cases span £1,500, £3,000 and £6,000 at 80%, 100% and 120% demand. The default is £3,000 at 100%. Use the web version for custom inputs. Rebuild with `python inventory_report.py` and verify with `python inventory_report.py --check` and `node --test inventory/test.cjs`.
+
 ## EU retail in Power BI
 
 [Open the October 2026 PBIX](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-EU.pbix) · [Download the editable project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-EU-Project.zip)
@@ -134,7 +146,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, nine public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, ten public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 
