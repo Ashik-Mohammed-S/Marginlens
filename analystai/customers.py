@@ -57,5 +57,5 @@ if __name__=='__main__':
     root=Path(__file__).parent
     products=[p['sku'] for p in json.loads((root/'data.json').read_text(encoding='utf8'))]
     data=analyse(ingest.records(ingest.fetch(),'ABCDEFG'),products)
-    for k,v in data['groups'].items(): print('GROUP_RESULT',json.dumps([k,v]))
-    for row in data['links']: print('LINK_RESULT',json.dumps(row))
+    assert data==json.loads((root/'customers.json').read_text())
+    print('Verified customer segments and associations against UCI')

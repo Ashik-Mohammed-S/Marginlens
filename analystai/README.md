@@ -4,6 +4,16 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Customer retention and cross-selling
+
+[Interactive dashboard](https://ashik-mohammed-s.github.io/Marginlens/customers.html) · [Power BI](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Customers.pbix) · [Project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Customers.zip)
+
+The 20-product sample covers 2,381 identified buyers in the 39 weeks ending 4 September 2011. Of these, 1,128 purchased again in the following 13 weeks, generating £186,975.14 in gross sales. No customer IDs are exported. The [UCI Online Retail workbook by Daqing Chen](https://doi.org/10.24432/C5BW33) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Recency, distinct invoices and gross spend determine five groups. The 12-month CLV proxy applies 35% gross margin and 80% quarterly spend persistence to sales per original buyer in the 13-week holdout. The web sliders change these assumptions. This seasonal extrapolation is illustrative. Product suggestions rank items by co-purchase lift over the first 39 weeks, requiring 20 shared buyers. They reflect associations across visits, with no measured causal uplift.
+
+Run `python customers.py` to reconcile the pinned source, `python -m unittest test_customers` to check boundaries and `python customer_report.py --check` to validate the Power BI files. To rebuild the project run `python customer_report.py`, open customer-release/AnalystAI.pbip and refresh the embedded tables. Save the PBIX separately from Desktop after checking both pages.
+
 ## Weekly replenishment under a fixed budget
 
 [Plan inventory](https://ashik-mohammed-s.github.io/Marginlens/inventory.html) · [Power BI report](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.pbix) · [Editable Power BI project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.zip)
@@ -146,7 +156,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, inventory planner, eleven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, inventory planner, customer retention, thirteen public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 
