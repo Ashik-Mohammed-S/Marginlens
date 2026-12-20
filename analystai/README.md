@@ -6,7 +6,7 @@ Ask a question, inspect the ranking, and reconcile the result with weekly and SK
 
 ## Weekly replenishment under a fixed budget
 
-[Plan inventory](https://ashik-mohammed-s.github.io/Marginlens/inventory.html) · [Editable Power BI project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.zip)
+[Plan inventory](https://ashik-mohammed-s.github.io/Marginlens/inventory.html) · [Power BI report](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.pbix) · [Editable Power BI project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Inventory.zip)
 
 This historical exercise uses the week of 5 December 2011. For each of 20 products, the starting stock is half the unrounded 13-week forecast rounded to whole units. Initial inbound units are zero. Price is gross sales divided by units over the same 13 weeks. Simulated cost is 65% of the rounded selling price, rounded to pence. Actual stock and procurement costs are unavailable. Review assumptions before using the scenario. No orders are placed.
 
@@ -146,7 +146,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, ten public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, inventory planner, eleven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 

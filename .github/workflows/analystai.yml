@@ -106,6 +106,7 @@ jobs:
           path: |
             analystai/dist/index.html
             analystai/AnalystAI.xlsx
+            analystai/AnalystAI-Inventory.pbix
             analystai/AnalystAI-Inventory.zip
             analystai/pages/inventory.html
             analystai/AnalystAI-EU.pbix

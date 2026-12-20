@@ -61,6 +61,9 @@ for page,title in [('plan','Replenishment'),('stress','Demand downside')]:
         bi.visual('held','tableEx','Cost of additional unsold purchases',704,195,560,636,Values=['Product','Buy','Cash in stock'])
 archive=bi.root/'AnalystAI-Inventory.zip'
 if '--check' in sys.argv:
+    with zipfile.ZipFile(bi.root/'AnalystAI-Inventory.pbix') as pbix:
+        assert pbix.testzip() is None and pbix.getinfo('DataModel').file_size>0
+        assert {n.removeprefix('Report/') for n in pbix.namelist() if n.endswith('/visual.json')}=={n.removeprefix(bi.report) for n in files if n.endswith('/visual.json')}
     with zipfile.ZipFile(archive) as z:
         assert set(z.namelist())==set(files)
         for path,data in files.items():assert z.read(path)==data,path
