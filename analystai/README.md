@@ -4,6 +4,14 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Monthly EU retail volume
+
+[Open the forecast and download the CSV](https://ashik-mohammed-s.github.io/Marginlens/market.html). This separate market view checks [Eurostat sts_trtu_m](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/) when opened. It uses adjusted EU27 retail sales volume excluding vehicles, indexed to 2021. No uploaded data is used. The saved series covers January 2019 through October 2026 and remains available if the API fails.
+
+The one-month forecast selects the best trailing mean over 1, 3, 6 or 12 months using only the prior 12 forecast errors. The first 24 months provide history. The monitor compares the latest 12 months of mean absolute error with a last-value baseline and the previous 12 months. It flags worse performance than the baseline or deterioration above 25%. The backtest uses revised observations. Monthly revisions can change historical results.
+
+Run `node --test market/test.mjs` and `node market/pull.mjs` from analystai. The market job saves the series, rolling forecast CSV and metrics. It rejects missing months, a shorter series and releases older than 120 days from month start. To refresh the bundled fallback, review the series.json artifact, copy it to market/snapshot.json, update coverage here and rebuild Pages. Scheduled runs require the workflow on the default branch. Opening the live page refreshes independently.
+
 ## From weekly sales to a stock review
 
 GitHub Pages serves a static dashboard with SQL totals verified at build time. It works independently of the optional cloud service. The separate D1 deployment checks [four reporting windows](https://analystai-retail.mohammedsashik57.chatgpt.site/api/performance) against a hosted D1 database. The first request loads the 1,040 public product-weeks. Subsequent requests check row counts, current units and current and prior gross sales in pence. A failed check returns HTTP 503 from the API and leaves the embedded dashboard available. Visitor imports stay in the browser.
@@ -116,7 +124,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, downloads page, seven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, seven public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 
