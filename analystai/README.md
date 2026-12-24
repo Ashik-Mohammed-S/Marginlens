@@ -4,6 +4,16 @@
 
 Ask a question, inspect the ranking, and reconcile the result with weekly and SKU totals. The app runs offline in one HTML file. No account, API key, package install or database required.
 
+## Churn risk and retention tests
+
+[Choose a threshold](https://ashik-mohammed-s.github.io/Marginlens/churn.html) · [Power BI](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Churn.pbix) · [Editable project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Churn.zip)
+
+Logistic regression predicts no qualifying purchase across 20 products in 13 weeks. Features use 26 weeks of recency, distinct invoices and gross spend. Train on 1,939 buyers as of 6 June 2011 and test on 2,017 as of 5 September. Buyers may recur. The final 13 weeks supply only test outcomes. The fixed product list and one seasonal holdout limit generalisation.
+
+ROC-AUC reached 0.706 versus 0.632 for recency alone. Brier score was 0.217 versus 0.253 for the training prevalence. The model overpredicted inactivity in the upper bands. Compare thresholds before testing a randomised reminder campaign. No intervention effect has been measured.
+
+Run `python customers.py` to retrain and check aggregate outputs, `python -m unittest test_churn` for window and metric tests, and `python churn_report.py --check` to check report integrity. To regenerate the project, run `python churn_report.py`, open churn-release/AnalystAI.pbip in Power BI Desktop and refresh the embedded summary tables. Save the PBIX separately.
+
 ## Customer retention and cross-selling
 
 [Interactive dashboard](https://ashik-mohammed-s.github.io/Marginlens/customers.html) · [Power BI](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Customers.pbix) · [Project](https://ashik-mohammed-s.github.io/Marginlens/AnalystAI-Customers.zip)
@@ -156,7 +166,7 @@ Run `python3 check_excel.py` from this folder to check the saved release against
 
 The complete browser app is tracked in [dist/index.html](dist/index.html). Download the raw file and open it directly, or serve the dist directory on any static HTTPS host. No localhost service is required. The GitHub Actions workflow runs the build, tests and Chrome checks, then packages the HTML, Excel workbook, PBIX and project ZIP in the analystai-offline artifact.
 
-GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, inventory planner, customer retention, thirteen public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
+GitHub Pages serves the root of the gh-pages branch. To reproduce the release after building the app and running warehouse/prepare.cjs, set GITHUB_SHA to the full source commit and run `node pages.mjs`, then `node browser.cjs pages`. The release contains the dashboard, market forecast, downloads page, inventory planner, customer retention, churn risk, fifteen public report files, verified sample totals and .nojekyll. Check the source_commit in performance.json to identify the build.
 
 Use the analystai-pages artifact from a successful push after both verify and warehouse pass. Publish its contents at the root of gh-pages. Pull requests never replace the live site. The optional main-branch deployment requires switching the Pages source to GitHub Actions and setting ANALYSTAI_PAGES=true. Keep that option off for branch publishing.
 

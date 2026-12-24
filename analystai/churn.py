@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from math import exp, log1p
 import json
+from pathlib import Path
 import ingest
 
 def cohorts(rows,products):
@@ -63,4 +64,5 @@ def evaluate(train,test):
 
 def run(payload,products):
     result=evaluate(*cohorts(ingest.records(payload,'ABCDEFG'),set(products)))
-    print('CHURN_OUTPUT',json.dumps(result))
+    assert result==json.loads(Path(__file__).with_suffix('.json').read_text())
+    print('Verified churn backtest and score bands')

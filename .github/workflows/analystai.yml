@@ -66,7 +66,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 -m unittest test_customers
+      - run: python3 -m unittest test_customers test_churn
+      - run: python3 churn_report.py --check
       - run: python3 customers.py
       - run: python3 customer_report.py --check
       - run: python3 ingest.py --check
@@ -98,6 +99,7 @@ jobs:
           node market/browser.mjs
           node inventory/browser.mjs
           node customer_browser.mjs
+          node churn_browser.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: analystai-pages
@@ -114,6 +116,9 @@ jobs:
             analystai/AnalystAI-Inventory.zip
             analystai/pages/inventory.html
             analystai/pages/customers.html
+            analystai/pages/churn.html
+            analystai/AnalystAI-Churn.pbix
+            analystai/AnalystAI-Churn.zip
             analystai/AnalystAI-Customers.pbix
             analystai/AnalystAI-Customers.zip
             analystai/AnalystAI-EU.pbix
