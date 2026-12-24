@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3m0lghKFa45RTlRX8bhXYDmadK9ocQo40lqa1MFaND4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Churn risk</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1170px;padding:24px;background:#f2f6f5;color:#143b3c;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+nav,.grid,.row{display:flex;gap:16px;flex-wrap:wrap}nav a:first-child{margin-right:auto}a{color:#096455;font-weight:650}header{background:#103a3d;color:white;padding:clamp(20px,4vw,42px);border-radius:20px;margin:22px 0 16px}
+small{font-weight:700;letter-spacing:.07em;color:#88dfc5}h1{font-size:clamp(30px,4vw,50px);line-height:1.1;letter-spacing:-.04em;margin:16px 0}h2{margin:0 0 12px;font-size:21px}p{margin:10px 0 16px}header p{color:#daede9;max-width:760px}header b{display:block;font-size:26px}.row>div{flex:1 1 140px}
+section,details{background:white;border:1px solid #d7e4e1;border-radius:16px;padding:22px;margin-bottom:16px;min-width:0}section{flex:1 1 360px}.wide{flex:1.35 1 450px}
+button,select{font:inherit;color:inherit;cursor:pointer;width:100%;border:1px solid #b9cfca;background:white;border-radius:9px;padding:10px;text-align:left}button{margin:4px 0;display:grid;grid-template-columns:minmax(120px,1fr) 1fr 55px;align-items:center;gap:10px}button[aria-pressed=true]{background:#e5f7ef;border-color:#087860}button strong{text-align:right}i,em{height:11px;background:#e3ecea;border-radius:3px;display:block}em{background:#117c69}label{display:block;font-weight:650;margin:10px 0}input{accent-color:#087460;width:100%;margin:0}output{float:right}summary{cursor:pointer;font-weight:bold}.value{font-size:32px;color:#006b54;display:block}#stats{border-block:1px solid #dde8e5;padding:12px 0}#stats b{display:block;font-size:21px}#stats div{flex-basis:95px}footer{font-size:14px}
+@media(max-width:600px){body{padding:12px;font-size:14px}section{padding:14px}button{grid-template-columns:110px 1fr 49px;padding:8px;gap:5px}.row>div{flex-basis:105px}nav{gap:10px}}
+
+.track{display:grid;grid-template-columns:75px 1fr 55px;gap:8px;align-items:center;margin:13px 0}
+.track b{grid-row:span 2}i{height:12px}em{height:12px}.pred{background:#3c6493}#outcome{padding:14px;background:#e5f7ef;border-radius:8px;margin-top:14px}select{margin-bottom:18px}h3{margin-bottom:4px}
+</style><nav><a href="./">← AnalystAI</a><a href="customers.html">Retention</a><a href="AnalystAI-Churn.pbix" download>Power BI ↓</a><a href="reports.html">Reports</a></nav>
+<header><small>RETAIL / CHURN RISK</small><h1>Which buyers might stop ordering?</h1><p>We used 26 weeks of shopping history to predict who would buy none of 20 tracked products from 5 September to 4 December 2011. Shoppers could still buy other products.</p><div class="row" id="totals"></div></header>
+<div class="grid"><section class="wide"><h2>How close were the predictions?</h2>
+<p><b style="color:#3c6493">● Predicted inactivity</b> &nbsp; <b style="color:#117c69">● Observed inactivity</b></p><div id="bars"></div>
+<p>In the 65–75% band, the model expected 70.2% inactivity. Only 60.3% went inactive. Use scores to rank buyers and check the rates again before budgeting.</p></section>
+<section><h2>Plan a retention test</h2><label for="cut">Minimum risk score</label><select id="cut"></select>
+<div id="stats" class="row"></div><div id="outcome" aria-live="polite"></div>
+<h3>Suggested experiment</h3>Randomly split eligible buyers between a replenishment reminder and a control group. Compare 13-week repeat purchases and gross profit after contact costs. The historical data cannot establish campaign impact.</section></div>
+<section><h2>Does purchase history improve the ranking?</h2><p id="metrics"></p>
+<details><summary>Training, evaluation and limits</summary>
+<p>Logistic regression uses days since last purchase, log-transformed invoice count and gross spend. Training covers 1,939 buyers active from 6 December 2010 to 5 June 2011. Their next 13 weeks supplied labels. Test features cover 7 March to 4 September 2011. Buyers may appear in both periods. IDs never enter the model.</p>
+<p>Only identified buyers with positive sales on non-cancelled invoices qualify. The retention page uses a longer 39-week history, so its buyer count differs. Each band includes the lower boundary and excludes the upper one. One historical test period cannot establish future performance.</p></details></section>
+<footer><a href="https://doi.org/10.24432/C5BW33">UCI Online Retail · Daqing Chen</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Aggregated by AnalystAI</footer>
+<script>
+const d={"train":1939,"test":2017,"inactive":989,"auc":0.70646,"recency":0.63184,"brier":0.21698,"baseline":0.2528,"weights":[2.0689639,0.8688803,-1.4854437,-0.1781011],"bands":[[0,541,125,131.36],[40,364,159,172.603],[55,242,148,147.29],[65,584,352,410.073],[75,286,205,222.331]]};
+const el=id=>document.getElementById(id),fmt=v=>v.toLocaleString('en-GB'),pct=x=>(100*x).toFixed(1)+'%';
+function tiles(id,values){
+ el(id).replaceChildren();
+ for(const [label,value] of Object.entries(values)){
+  const box=document.createElement('div'),b=document.createElement('b');
+  b.textContent=value;box.append(label,b);el(id).append(box);
+ }
+}
+tiles('totals',{'Test buyers':fmt(d.test),'Inactive':fmt(d.inactive),'Inactivity rate':pct(d.inactive/d.test),'ROC-AUC':d.auc.toFixed(3)});
+const menu=el('cut');
+d.bands.forEach(([lo,n,y,e],j)=>{
+ const row=document.createElement('div'),title=document.createElement('b');
+ row.className='track';title.textContent=lo+'–'+(d.bands[j+1]?.[0]||100)+'%';row.append(title);
+ for(const [name,x] of [['pred',e/n],['actual',y/n]]){
+  const track=document.createElement('i'),fill=document.createElement('em');
+  fill.className=name;fill.style.width=pct(x);track.append(fill);row.append(track,pct(x));
+ }
+ el('bars').append(row);menu.add(new Option(lo+'% and above',lo));
+});
+menu.value='65';
+menu.onchange=()=>{
+ const sum=i=>d.bands.filter(b=>b[0]>=Number(menu.value)).reduce((s,b)=>s+b[i],0);
+ const n=sum(1),hits=sum(2);
+ tiles('stats',{'Flagged':fmt(n),'Precision':pct(hits/n),'Recall':pct(hits/d.inactive)});
+ el('outcome').textContent=fmt(hits)+' flagged buyers went inactive and '+fmt(n-hits)+' bought again. This rule missed '+fmt(d.inactive-hits)+' inactive buyers.';
+};
+menu.onchange();
+el('metrics').textContent='The model scored '+d.auc.toFixed(3)+' ROC-AUC versus '+d.recency.toFixed(3)+' using only days since purchase. Higher is better. Probability error (Brier score) was '+d.brier.toFixed(3)+' versus '+d.baseline.toFixed(3)+' using the training inactivity rate for everyone. Lower is better.';
+</script></html>
