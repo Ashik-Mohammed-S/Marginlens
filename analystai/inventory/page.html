@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-HASH'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Inventory planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#133d35;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;width:94%;margin:24px auto 48px}nav,.flex,.inputs{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav,.flex{justify-content:space-between}
+a{color:#076c56;font-weight:650}h1{font-size:clamp(29px,5vw,42px);letter-spacing:-.04em;margin:24px 0 0}h2{font-size:19px;margin:0}
+p{color:#45665f;margin:5px 0 12px}.box,article{border:1px solid #dbe6e1;border-radius:15px;background:white;padding:18px}
+.inputs{align-items:end;margin-top:20px}label,small{font-size:13px;font-weight:600;color:#44655f}
+input,button{font:inherit;color:inherit;border:1px solid #bdd1c9;border-radius:7px;padding:9px;background:#fff}
+label input{display:block;font-size:16px;margin-top:5px;width:145px}button,.cta{font-weight:650;cursor:pointer;font-size:14px;padding:11px 16px}
+.cta{background:#08735c;color:white;text-decoration:none;border-radius:8px;border:none}a:not([href]){opacity:.5;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}strong{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.035em}
+article:first-child{background:#104c42;color:white}article:first-child small{color:#cbece3}
+.track{height:9px;border-radius:8px;overflow:hidden;display:flex;margin:12px 0;background:#e6ece9}
+#base{background:#95bcb3}#added{background:#08735c}#risk{padding:12px 16px;background:#fff2df;border-radius:10px;color:#774118;margin:14px 0}
+#issue{color:#943b25;font-weight:650;margin:8px 0}#issue:empty{display:none}details{margin:12px 0}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto;max-height:545px;margin-top:10px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+td,th{text-align:right;white-space:nowrap;padding:8px 9px;border-bottom:1px solid #e1ebe7}th{background:#e7f1ed;position:sticky;top:0;z-index:2}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:182px}td:first-child b{display:block}td input{width:84px;text-align:right;color:#154c87;padding:6px}
+td:nth-child(7){font-weight:700;background:#edf8f3}tr:hover td{background:#f3f8f6}footer{margin:20px 0;font-size:13px}
+@media(max-width:770px){.grid{grid-template-columns:1fr 1fr;gap:8px}article,.box{padding:12px}label input{width:115px}.inputs{gap:10px}td:first-child,th:first-child{min-width:140px}td input{font-size:16px}.flex{gap:8px}nav{gap:10px;font-size:13px}}
+</style></head><body><main>
+<nav><a href="./">← AnalystAI overview</a><a href="AnalystAI-Inventory.pbix" download>Power BI report ↓</a><a href="reports.html">All reports</a></nav>
+<h1>Inventory planner</h1>
+<p>Week of 5 December 2011 · 20 products · Historical simulation in GBP</p>
+<p>How much gross profit could a limited buying budget support? Edit the blue fields for each product, then recalculate.</p>
+<div class="inputs box">
+<label>Budget (£)<input id="budget" type="number" min="0" max="10000" step="0.01" required value="3000"></label>
+<label>Demand (%)<input id="scale" type="number" min="50" max="150" step="1" required value="100"></label>
+<button id="run" class="cta">Recalculate</button><button id="reset">Reset</button><a class="cta" id="csv" download="AnalystAI-orders.csv">Order plan CSV ↓</a>
+</div>
+<div id="issue" role="alert"></div>
+<div id="summary" aria-live="polite">
+<div class="grid">
+<article><small>Added gross profit</small><strong id="gain"></strong><small>vs no new order</small></article>
+<article><small>Purchase spend</small><strong id="spend"></strong><small id="left"></small></article>
+<article><small>Units to buy</small><strong id="buy"></strong><small id="count"></small></article>
+<article><small>Added sales</small><strong id="sales"></strong><small>if forecast demand holds</small></article>
+</div>
+<div class="box"><div class="flex"><h2>Demand covered</h2><b id="change"></b></div>
+<div class="track"><span id="base"></span><span id="added"></span></div><div class="flex"><span id="covered"></span><span id="ordered"></span><span id="gap"></span></div></div>
+<p id="risk"></p></div>
+<details><summary>Assumptions and limits</summary>
+<p>Demand is the selected 13-week average multiplied by the demand setting and rounded per product. This can differ by a unit from rounding the combined forecast. Prices are gross sales divided by units for those 13 weeks, rounded to the penny. Initial stock is half the unrounded forecast rounded to whole units. Incoming units start at zero. Costs start at 65% of each price rounded to pence. These stock and cost assumptions are illustrative.</p>
+<p>Orders arrive before sales. The planner maximises added gross profit within the budget, using whole units and buying only against unmet demand with a positive margin. No minimum packs, delivery costs, taxes, holding charges or supplier limits are modelled. Small differences in assumed margins can change which products are chosen. Check actual costs and supplier terms before acting.</p>
+<p>The downside keeps the order fixed and reduces demand by 20% per product. Existing and incoming stock sells first. Unsold purchases remain inventory at cost. The simulation places no orders and saves no edits.</p></details>
+<section class="box"><div class="flex"><h2>Product orders</h2><small>Enter costs in pence · 100p = £1</small></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable product orders"><table>
+<thead><tr><th>Product</th><th>Demand</th><th>Price</th><th>On hand</th><th>Incoming</th><th>Cost (p)</th><th>Buy</th><th>Spend</th><th>Added profit</th><th>Decision</th></tr></thead><tbody id="products"></tbody></table></div></section>
+<footer>Adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Historical product sales are independent of the EU market index.</footer>
+</main><script>CODE</script></body></html>

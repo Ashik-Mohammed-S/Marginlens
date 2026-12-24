@@ -1,0 +1,20 @@
+import {refresh} from './series.mjs';
+import {analyse,exportText} from './model.mjs';
+import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
+const saved=JSON.parse(readFileSync(new URL('snapshot.json',import.meta.url)));
+const rows=await refresh();
+const report=analyse(rows);
+if(rows.length<saved.length)throw Error('Eurostat returned an older history');
+const {last,forecast,next,k,mae,baseline,previous,alert}=report;
+const revised=saved.filter((r,i)=>r[1]!==rows[i][1]).length;
+const lag=Math.floor((Date.now()-Date.parse(last+'-01T00:00:00Z'))/86400000);
+const metrics={last,next,forecast,k,mae,baseline,previous,alert,revised,newMonths:rows.length-saved.length,daysFromLastMonthStart:lag};
+mkdirSync('market-output',{recursive:true});
+writeFileSync('market-output/metrics.json',JSON.stringify(metrics,null,2)+'\n');
+writeFileSync('market-output/history.csv',exportText(report));
+writeFileSync('market-output/series.json',JSON.stringify(rows)+'\n');
+console.log(metrics);
+if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+  '### EU retail volume through '+last+'\n\nForecast for '+next+' is '+forecast.toFixed(2)+' index points. Rolling MAE '+mae.toFixed(2)+' vs baseline '+baseline.toFixed(2)+'. Revised months '+revised+'. New months '+metrics.newMonths+'.\n');
+if(alert)console.log('::warning::Review the retail forecast error against baseline and previous year');
+if(lag>120)throw Error('Eurostat data more than 120 days from latest month start');

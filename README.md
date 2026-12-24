@@ -6,6 +6,12 @@
 
 The hosted web dashboard is public. Use Client briefing in its navigation for the presentation.
 
+## AnalystAI retail analytics
+
+[Explore weekly sales and forecasts](https://ashik-mohammed-s.github.io/Marginlens/) · [Download Excel and Power BI reports](https://ashik-mohammed-s.github.io/Marginlens/reports.html) · [Review the methods](analystai/README.md)
+
+AnalystAI uses 52 weeks of historical UCI Online Retail data for 20 products. Compare sales, inspect demand alerts and review forecast error. Imported spreadsheets stay in the browser.
+
 ## Power BI dashboard preview
 
 ![MarginLens Power BI pharmacy dashboard, filtered to 2024](docs/images/powerbi-pharmacy-dashboard.png)

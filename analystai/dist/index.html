@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rM/3oBf5wLFnbqXkz7jch+vXpK3ppJxSaaAZ4DYwN2s='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · Retail intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f2b;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 40px}header,.line,form,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #ced6cd}strong{font-size:24px;letter-spacing:-1px}strong span{color:#147259}small,.muted,footer{color:#536962;font-size:13px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:22px;letter-spacing:-.6px;margin:8px 0}p{margin:6px 0 14px}button,select,input{font:inherit;color:inherit;border:1px solid #ccd7d0;background:white;border-radius:9px;padding:10px 14px}button,select,summary{cursor:pointer}form{background:white;border:1px solid #b9c9bf;padding:7px;border-radius:13px;box-shadow:0 4px 12px #102b2510}input{min-width:0;flex:1;border:0}form button,.choices button[aria-pressed=true]{background:#114c40;color:white}button:hover,select:hover{border-color:#15765d}.choices,.legend{justify-content:flex-start;flex-wrap:wrap}.choices{margin:12px 0 24px}.choices button{font-size:13px;padding:7px 11px;border-radius:22px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:12px 0}article,details{border:1px solid #d8dfd7;border-radius:16px;background:white;padding:22px;min-width:0}.hero{background:#103c35;color:white}.hero small{color:#b8d6c8}.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.big{font-size:42px;letter-spacing:-2px;font-weight:650}.bars{display:flex;align-items:end;height:135px;gap:3px;border-bottom:1px solid #68847c;margin-top:12px}.bars i{flex:1;background:#648f85;border-radius:3px 3px 0 0}.bars .new{background:#b6ef9c}.legend{font-size:12px;margin-top:10px;gap:16px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#648f85;margin-right:5px}.legend span+span:before{background:#b6ef9c}.item{margin:16px 0;font-size:14px}.item b{white-space:nowrap}.track{margin-top:6px;background:#eef2ee;border-radius:5px}.track div{height:7px;border-radius:5px;background:#218568}.track .down{background:#bc573c}details{margin:14px 0;padding:16px 20px}summary{font-weight:600}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid #dde4dd}th:first-child,td:first-child{text-align:left}footer{margin-top:22px}#error{color:#963418}select{font-size:14px}a{color:inherit}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.line.scope{align-items:start;flex-direction:column;margin-bottom:14px}article{padding:18px}input{padding:8px;font-size:15px}header small{max-width:140px;text-align:right}.big{font-size:36px}}
+.import{border:1px dashed #99b5a7;background:#eaf1e9;border-radius:14px;padding:14px 18px;margin:18px 0}.import .choices{margin:0}.import p{margin:7px 0 0}.import button:first-child{background:#174b40;color:white}.import a{font-size:13px;padding:6px}.item span,#source{overflow-wrap:anywhere}#issue{color:#942e1f}.import small{display:block;margin-top:5px}
+pre{background:#102f2b;color:#d6f6e5;overflow:auto;padding:18px;border-radius:10px;line-height:1.65;font-size:13px}#bindings,#context{overflow-wrap:anywhere}#next{margin:6px 0 12px}#next button{background:#e8f1e9;color:#134638}#context{color:#1e5a4d;font-weight:650;font-size:14px}#chips{margin-bottom:10px}.hero .tag{letter-spacing:.8px}
+.brief{background:#e5efe5;border-left:4px solid #16755d;border-radius:0 12px 12px 0;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere}
+.brief p{margin:5px 0}.brief .choices{margin:12px 0 0}.brief a{font-size:13px;color:#125644;font-weight:600}
+.brief .tag{color:#17644f}.hero select{font-size:13px;padding:5px 8px;background:#164c43;color:white;border-color:#799f96}
+.hero .line{margin-top:12px;flex-wrap:wrap}.hero .line span{font-size:13px}.hero #why{display:block;margin-top:7px}
+.bars.paired i:nth-child(even):not(:last-child){margin-right:2%}
+#aiResult{font-size:14px}#aiResult:empty{display:none}#headline{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#sections{display:flex;gap:20px;border-bottom:1px solid #ced6cd}
+#sections button{border:0;border-radius:0;padding:15px 0 12px;background:transparent;font-weight:600;font-size:14px;color:#536962;border-bottom:3px solid transparent}
+#sections [aria-pressed=true]{color:#095343;border-color:#137559}
+#planning select{max-width:100%;min-width:0}#planning label{display:block;font-size:13px;margin-bottom:5px;font-weight:650}
+#planning h2{overflow-wrap:anywhere}#planning .hero p{color:#d6f6e5}#planning article{margin-bottom:12px}
+#planning .grid article{margin:0}.score{display:grid;grid-template-columns:minmax(120px,1fr) 28% 58px;align-items:center;gap:8px;margin:13px 0;font-size:14px}
+.score i{background:#c3dbd1;height:9px;display:block;border-radius:8px;overflow:hidden}.score b{display:block;height:100%;background:#16715e}
+#planning .tag{margin-top:4px}#planning .hero .big{margin:10px 0;font-size:clamp(26px,4vw,42px);overflow-wrap:anywhere}
+#planning .choices{margin:12px 0}#planning a{color:#095343;font-weight:600}#planning table{width:100%}
+@media(max-width:540px){#sections{gap:13px}#sections button{font-size:12px}.score{font-size:12px;grid-template-columns:1fr 20% 52px}}
+body{background:#f3f6f5;font-variant-numeric:tabular-nums}main{max-width:1240px}header{padding:18px 0;border:0}header strong{display:flex;align-items:center}header svg{margin-right:10px}header button,#saveReport{font-size:14px;font-weight:600;white-space:nowrap}#saveReport{padding:11px 17px;color:white;background:#105949;border-radius:9px;text-decoration:none}
+#sections{gap:28px}#sections button{padding-top:8px}#sections button:first-child{order:0}
+h1{font-size:clamp(27px,4vw,38px);margin:0}.titleLine{margin:25px 0 12px;flex-wrap:wrap}.scope{margin-bottom:15px}.scope p{margin:0}
+#overview{overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#overview article{border-radius:14px;box-shadow:0 3px 8px #13342904}
+.kpis article{padding:17px 19px}.kpis .big{font-size:clamp(24px,3vw,34px);letter-spacing:-1.3px;margin:3px 0}.kpis article:first-child{background:#103c35;color:white;border-color:#103c35}.kpis article:first-child small{color:#d9efe7}
+#overview .grid{grid-template-columns:1.45fr 1fr;gap:14px;margin:14px 0}#overview h2{font-size:19px;margin:0 0 6px}
+#overview svg{width:100%;display:block;margin:12px auto 0}#overview .item{margin:13px 0 0}
+#overview .legend span:before{background:#91a8a2}#overview .legend span+span:before{background:#08795b}
+#overview .notes{border-left:4px solid #208367}#overview .notes p:last-child{margin-bottom:0}.rise{color:#08654b}.fall{color:#ad422f}
+#plannerAsk{margin:15px 0 8px}#reply{font-size:15px;line-height:1.6;overflow-wrap:anywhere}#reply:empty{display:none}
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:18px 0;font-size:14px;font-weight:600}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpis article{padding:13px}#overview .grid{grid-template-columns:1fr}#sections{gap:0;justify-content:space-between}#sections button{font-size:12px}#overview article{padding:14px}.titleLine{margin:17px 0 12px}#saveReport{padding:8px 12px;font-size:13px}#overview .tag{letter-spacing:.7px;font-size:10px}#plannerAsk input{font-size:14px}header small{display:none}.scope{gap:8px}}
+@media print{body{background:white}article{break-inside:avoid}*{print-color-adjust:exact}}
+.performance{margin:22px 0}.performance .kpis{margin:12px 0}.performance .big{font-size:clamp(19px,2.4vw,29px);letter-spacing:-.8px}.performance .noSales{grid-column:span 3}.performance td,.performance th{font-size:13px}.performance td:not(:first-child){white-space:nowrap}.performance article>small{display:block;margin-top:8px}.performance details{padding:9px}.performance .scroll{max-height:360px}
+@media(max-width:800px){.performance .noSales{grid-column:span 2}}
+@media print{.performance .scroll{max-height:none;overflow:visible}}
+</style></head><body><main>
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103c35"/><path d="M8 25V17M17 25V10M26 25V5" stroke="#b6ef9c" stroke-width="4"/></svg>Analyst<span>AI</span></strong><small>Retail intelligence &nbsp; · &nbsp; Private analysis</small><button id="toggleData" aria-expanded="false" aria-controls="importBox">Import data</button></header>
+<nav id="sections" aria-label="Analysis"><button aria-pressed="false" data-overview>Overview</button><button aria-pressed="true">Sales analysis</button><button aria-pressed="false">Forecast</button><button aria-pressed="false">Bought together</button></nav>
+<div class="line titleLine"><h1 id="sectionTitle">Executive overview</h1><a id="saveReport" download="AnalystAI-brief.html">Download brief ↓</a></div>
+<section id="importBox" hidden class="import" aria-label="Data source">
+<div class="choices"><button id="pick">Import CSV or Excel</button><input id="file" type="file" accept=".csv,.xlsx" hidden>
+<a id="sample" download="AnalystAI-template.csv">Download CSV template</a><button id="reset" hidden>Restore demo</button></div>
+<small>Week (Monday) · SKU · Product · Units · Optional RevenueGBP (weekly total) &nbsp; / &nbsp; 8–52 complete weeks · Up to 100 products · 2 MiB</small>
+<small>Files stay in this tab. Use one sheet with values only.</small>
+<div role="alert" id="issue"></div></section>
+<div class="line scope"><p id="source" role="status" class="muted">20 selected products · UCI Online Retail · Historical data ending 4 Dec 2011</p>
+<select id="period" aria-label="Comparison period"><option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select></div>
+<section id="overview" aria-label="Executive overview"></section>
+<div id="actions"><button id="explore">Ask about sales →</button><button id="outlook">Forecast next week →</button><span>Sample reports</span><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/e09c64e2c1e3cc8d87563196fb699f4ec3e50228/analystai/AnalystAI.xlsx">Excel</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.pbix">Power BI monitor</a><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/refs/heads/feature/analystai/analystai/AnalystAI-Monitor.zip">Monitor project</a><span id="cloudProof"><!--CLOUD_CHECK--></span></div>
+<div id="sales"><form id="ask"><input id="q" aria-label="Question about unit sales" maxlength="180" value="What drove growth?" autocomplete="off"><button>Ask →</button></form>
+<div class="choices" id="chips"></div>
+<p id="error" role="alert"></p>
+<section id="answer" aria-live="polite">
+<div id="context"></div>
+<div class="brief">
+<div class="tag">Executive summary</div>
+<p id="lead"></p><p id="focus"></p>
+<div class="choices"><a id="exportBrief" download="AnalystAI-summary.txt">Download summary</a>
+<button type="button" id="suggest">Suggest a question with on-device AI</button></div>
+<p role="status" id="aiResult"></p>
+</div><div class="grid">
+<article class="hero"><div class="tag" id="dates"></div><div class="big" id="total"></div><small id="comparison"></small>
+<div class="line"><span>Weekly units</span><select id="view" aria-label="Chart type"><option value="auto">Recommended</option><option value="timeline">Timeline</option><option value="paired">Paired bars</option></select></div>
+<small id="why"></small>
+<div class="bars" id="bars" role="img" aria-label="Weekly units. Exact figures in the evidence table."></div>
+<div class="legend"><span id="before"></span><span id="after"></span></div></article>
+<article><div class="tag" id="intent"></div><h2 id="headline"></h2><p id="detail" class="muted"></p><div id="list"></div></article>
+</div>
+<small>Follow up on this result</small><div id="next" class="choices"></div>
+<details><summary>View read-only SQL</summary><p class="muted">Equivalent SQLite query for weekly_sales(week, sku, product, units). Dates use YYYY-MM-DD. The browser calculates results in memory. Bind the values shown below when running this query in SQLite.</p><pre id="statement"></pre><p id="bindings" class="muted"></p></details>
+<details><summary>Check the numbers</summary><p class="muted" id="method"></p><div class="scroll" id="evidence"></div></details>
+</section>
+</div><section id="planning" hidden aria-label="Planning tools">
+<div id="plannerTools"><form id="plannerAsk"><input id="forecastText" aria-label="Ask about the forecast" placeholder="Forecast next week for SKU 22197" autocomplete="off" maxlength="180"><button>Ask →</button></form>
+<div class="choices" id="forecastPrompts"></div><p id="reply" role="status"></p></div>
+<label for="productChoice">Product</label><select id="productChoice"></select>
+<div id="insights" aria-live="polite"></div>
+<p id="forecastLink"><a href="https://github.com/Ashik-Mohammed-S/Marginlens/raw/5acaf9796f75fa3225c193f66292ab51bc229c19/analystai/AnalystAI-Forecast.pbix">Download the sample forecast in Power BI</a></p>
+</section><footer>TF-IDF question matching and calculated summaries · No prompts sent or stored. Gross sales require weekly sales values.<br>
+Demo adapted from D. Chen, <a href="https://doi.org/10.24432/C5BW33">UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Positive merchandise lines aggregated by week. Cancellations excluded.</footer>
+</main><script>'use strict';
+const examples = {
+  volume: ['how many units sold','total sales volume','compare unit sales','how did sales change','units sold','sales trend'],
+  leaders: ['top products by units','best selling items','which products sold most','highest unit sales','rank products by volume','top sellers'],
+  gains: ['which items gained most','biggest growth in units','what drove growth','largest increases','growth drivers','which products grew most','biggest gainers'],
+  losses: ['which products declined','largest drops','biggest decrease in units','what fell most','which items fell most','declining products','biggest losers','largest declines'],
+  peak: ['which week peaked','best week','when did sales peak','highest week','strongest week','peak weekly sales']
+};
+const words = s => [...new Set(s.toLowerCase().match(/[a-z]+/g) || [])];
+const docs = Object.entries(examples).flatMap(([key, phrases]) =>
+  phrases.map(phrase => ({key, tokens: words(phrase)})));
+const vocab = new Set(docs.flatMap(d => d.tokens));
+const weight = new Map([...vocab].map(w => [w,
+  1 + Math.log((docs.length+1)/(1+docs.filter(d=>d.tokens.includes(w)).length))]));
+const stop = new Set(words('show me please the for this these last in of by a an period window over are was were and to our us during current selected did is have has we from all'));
+function intent(question) {
+  if (typeof question !== 'string' || question.length > 180 || /[^a-z ?.,!'-]/i.test(question)) return null;
+  const tokens = words(question.toLowerCase().replace(/\bsell\b/g,'sold'));
+  if (tokens.includes('and')) return null;
+  if (tokens.some(w => !vocab.has(w) && !stop.has(w))) return null;
+  const q = tokens.filter(w=>vocab.has(w));
+  if (!q.some(w=>/^(units?|sales|volume|sold|products|items|sellers|week|weekly|growth|declines|drops|decrease|increases|gainers|losers|gained|fell|declined|peak)$/.test(w))) return null;
+  const norm = terms => Math.sqrt(terms.reduce((s,w)=>s+weight.get(w)**2,0));
+  const scores = new Map();
+  for (const {key,tokens:t} of docs) {
+    const dot = q.filter(w=>t.includes(w)).reduce((s,w)=>s+weight.get(w)**2,0);
+    scores.set(key, Math.max(scores.get(key)||0, dot/(norm(q)*norm(t))));
+  }
+  const [[best,score],[,runner]] = [...scores].sort((a,b)=>b[1]-a[1]);
+  if (score < .5 || score-runner < .065) return null;
+  if (q.includes('week') && best!=='peak') return null;
+  return best;
+}
+function validate(data) {
+  if (!Array.isArray(data) || !data.length || data.length>100 || new Set(data.map(x=>x.sku)).size!==data.length ||
+    !data.every(x=>typeof x.sku==='string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(x.sku) &&
+      typeof x.name==='string' && x.name.trim() && Array.isArray(x.units) &&
+      x.units.length===data[0].units.length && x.units.length>=8 && x.units.length<=52 && x.units.every(u=>Number.isSafeInteger(u)&&u>=0&&u<=1e8)))
+    throw Error('Invalid retail snapshot');
+}
+const sum = xs=>xs.reduce((a,b)=>a+b,0);
+function analyse(data,n,key) {
+  validate(data);
+  const count=data[0].units.length;
+  if (2*n>count || ![4,8,13,26].includes(n) || !Object.hasOwn(examples,key)) throw Error('Invalid scope');
+  const rows = data.map(({sku,name,units})=>{
+    const now=sum(units.slice(-n)), prior=sum(units.slice(-2*n,-n));
+    return {sku,name,now,prior,delta:now-prior};
+  });
+  const weeks=Array.from({length:2*n},(_,i)=>sum(data.map(d=>d.units[count-2*n+i])));
+  const now=sum(weeks.slice(n)), prior=sum(weeks.slice(0,n));
+  const highest=Math.max(...weeks.slice(n));
+  const peaks=weeks.flatMap((v,i)=>i>=n && v===highest?[count-2*n+i]:[]);
+  const ordered=rows.slice().sort((a,b)=>a.sku<b.sku?-1:a.sku>b.sku?1:0);
+  let ranked=ordered;
+  if(key==='gains') ranked=ordered.filter(r=>r.delta>0).sort((a,b)=>b.delta-a.delta);
+  else if(key==='losses') ranked=ordered.filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta);
+  else ranked.sort((a,b)=>b.now-a.now);
+  return {now,prior,delta:now-prior,pct:prior?100*(now-prior)/prior:null,weeks,peaks,highest,ranked,rows};
+}
+if(typeof module!=='undefined') module.exports={intent,analyse,validate,examples};
+
+const snapshot=[{"sku":"85123A","name":"White Hanging Heart T-Light Holder","units":[1045,1524,197,0,973,3329,661,541,586,517,365,401,380,454,464,365,582,374,474,2422,375,1144,873,783,1026,628,389,389,236,258,258,1195,719,780,441,466,296,772,394,440,658,705,402,165,679,231,444,1704,575,1322,898,726],"pence":[301811,421740,56347,0,258131,926641,177795,150915,160346,139259,100083,111963,108400,124982,126496,107667,160274,107342,129590,608756,102801,305760,237763,215553,315466,168448,107927,105367,74444,72270,71982,324661,195069,241884,124687,125238,80920,203420,108298,122544,175478,214211,109202,50379,186649,67005,125144,524684,157961,378442,243570,195534]},{"sku":"22423","name":"Regency Cakestand 3 Tier","units":[851,442,178,0,251,407,139,231,150,139,400,204,349,190,308,329,334,282,366,186,325,171,366,307,169,263,208,174,143,85,131,292,341,342,180,178,210,242,147,150,219,147,149,409,214,268,135,279,169,235,261,236],"pence":[1090259,591972,332970,0,303301,491956,182361,287358,189060,186024,465174,252933,409680,261600,374045,445182,418930,365595,442203,250050,380427,211530,429054,353230,211626,304170,271119,209470,176910,117267,201558,344190,406932,394416,230895,221004,254478,290739,199104,182517,262290,195441,185265,488358,272922,320571,167931,346680,235701,302007,354360,325404]},{"sku":"85099B","name":"Jumbo Bag Red Retrospot","units":[852,427,180,0,1374,225,594,502,965,288,985,810,624,738,1546,1379,1103,975,616,549,385,380,1206,978,933,273,883,959,841,815,1364,431,733,540,1050,1373,1356,1518,717,556,743,1667,929,2709,947,1045,600,1063,2200,1602,753,1050],"pence":[157632,86367,36168,0,232834,54411,114512,90470,178635,56866,173275,148234,115296,135616,271816,244355,267285,187666,119678,113181,81765,81370,233973,190699,180234,57984,183574,184092,162653,156855,268652,86633,145359,110620,198865,281594,258123,294159,155401,116203,157119,319301,188572,500707,188666,202185,123890,214624,422885,310201,158184,212685]},{"sku":"47566","name":"Party Bunting","units":[165,29,24,0,145,85,69,171,232,292,189,157,255,205,606,325,376,460,542,648,276,984,756,754,839,434,663,507,598,276,901,354,935,520,431,330,402,471,207,300,334,158,209,183,106,211,78,102,135,218,455,105],"pence":[78634,15480,15193,0,58671,46889,37339,76041,107202,125496,90811,85979,122330,130183,284354,178571,246912,232228,307770,348392,184012,522624,402156,391862,465241,232702,401993,293277,287370,188012,479667,179582,500973,273668,246821,193894,205094,273041,141009,182540,166850,97850,107631,115113,69406,118385,43282,63522,78505,105574,218249,73583]},{"sku":"20725","name":"Lunch Bag Red Retrospot","units":[283,187,44,0,462,642,128,171,417,255,291,369,175,148,278,379,587,247,305,368,164,289,885,445,684,184,585,448,238,303,440,231,596,385,603,725,433,341,202,524,329,492,318,322,443,276,314,323,556,650,276,331],"pence":[61960,34267,8284,0,70742,99426,19864,33427,73576,43384,50648,63007,27950,24964,50717,67816,113273,49526,70847,76318,37238,58442,151249,75555,120582,33918,114784,82663,48041,54118,70336,38611,99925,71041,107753,135304,80713,66195,37298,83188,54435,82157,62150,80519,84991,56282,57022,53762,103792,122714,73175,79461]},{"sku":"84879","name":"Assorted Colour Bird Ornament","units":[789,638,40,0,480,442,139,344,937,160,588,328,213,642,968,391,585,753,815,612,264,594,1201,595,565,384,292,446,270,292,460,372,519,478,3800,1323,556,850,216,488,908,701,799,589,420,829,778,968,1748,1326,1037,953],"pence":[135501,108830,6760,0,81120,75546,25779,55440,142993,28184,95532,55432,39429,101962,152072,66079,96169,120721,137735,95292,44072,101530,192593,101699,91645,64896,49348,72678,45630,50492,78884,62868,87711,80782,561560,200355,90124,132130,37648,82472,143076,115773,128495,99541,70980,132421,140226,160896,268900,212574,169861,156809]},{"sku":"22720","name":"Set Of 3 Cake Tins Pantry Design","units":[0,194,60,0,412,249,188,237,150,125,282,136,167,169,299,122,88,37,7,9,2,3,8,3,0,3,142,421,141,126,170,99,104,125,126,108,288,69,70,114,100,910,79,134,158,186,102,185,112,110,73,160],"pence":[0,105604,35163,0,183314,114484,91012,118627,73810,64939,135094,69728,85073,87815,143621,59878,63064,21235,5217,6207,2158,1485,4544,1485,0,3237,66930,187491,67067,57354,86558,50173,52648,60803,62562,55308,140640,35371,46330,57158,54172,451854,42609,65890,82442,94990,56330,95319,67120,64378,52487,97392]},{"sku":"21212","name":"Pack Of 72 Retrospot Cake Cases","units":[1104,664,1363,0,324,619,1753,557,558,347,526,718,689,814,1303,527,785,669,600,1421,315,788,1647,599,360,229,619,856,181,123,1112,253,335,1083,445,335,1650,508,459,712,955,1028,359,477,499,507,521,1042,362,590,342,546],"pence":[94520,53508,59597,0,16260,30096,76607,34724,33266,21324,28359,38556,35195,48409,69898,30573,53493,45504,42639,67459,21124,43209,86268,33947,28412,15909,40844,45627,12128,11412,59558,16949,25660,56708,23873,22474,77173,30817,26890,38139,47811,55525,22766,32857,32149,26339,25815,51465,26761,39818,31710,45838]},{"sku":"22383","name":"Lunch Bag Suki Design","units":[190,146,110,0,140,289,100,237,251,61,259,202,130,80,116,221,443,230,224,156,123,301,491,245,353,293,302,184,187,312,541,178,420,300,310,543,388,330,270,210,270,274,153,175,182,99,210,228,219,163,291,136],"pence":[32591,25455,19475,0,23100,45182,22207,42235,43468,11388,42390,34722,22608,14689,24022,38947,69998,38198,40932,26980,22612,54367,89260,42907,68657,47917,50394,32580,34247,53369,91792,33589,71272,51472,52618,93868,68309,63718,54551,48882,50514,49497,28058,35743,36070,20224,39615,43066,40520,33348,48993,25748]},{"sku":"22457","name":"Natural Slate Heart Chalkboard","units":[243,184,67,0,257,208,102,224,149,92,123,138,98,196,167,272,195,125,278,127,123,90,95,400,84,181,108,85,84,66,114,144,252,259,112,140,128,134,148,168,94,166,135,221,190,192,133,139,251,161,195,234],"pence":[89005,62864,24501,0,71239,62136,35202,67784,45943,30548,37989,44118,30330,56752,49617,79024,76649,35807,76818,43145,35217,27118,30013,113796,25348,51259,34984,26779,28472,20038,37890,43400,70612,74337,34176,42504,37760,37610,48532,49060,28866,51770,42097,68603,56402,56140,40723,46685,76885,56867,62137,75278]},{"sku":"22386","name":"Jumbo Bag Pink Polkadot","units":[270,107,9,0,543,323,73,199,225,95,409,260,174,374,1083,586,675,125,119,155,282,154,401,179,560,410,478,243,611,456,454,315,307,403,382,551,586,619,248,657,478,809,665,1649,437,334,743,313,516,522,253,436],"pence":[51201,21995,4554,0,94789,64887,19363,40521,44363,20487,75551,46226,34802,70418,191787,106412,121261,27175,28032,34085,57891,32312,84373,44072,109390,77400,100504,50524,118563,90783,93932,63615,64186,78139,74181,127668,114398,123222,57329,132641,98514,157612,126325,302797,85091,66952,142269,68304,107033,103576,56284,86293]},{"sku":"21931","name":"Jumbo Storage Bag Suki","units":[229,174,62,0,226,391,80,259,147,240,512,174,173,117,268,410,359,243,182,70,129,181,463,196,271,144,230,113,244,437,351,186,287,231,393,307,415,356,312,276,331,288,260,454,263,140,372,245,507,189,212,258],"pence":[57429,46030,24586,0,54754,101293,29353,54370,29973,51866,94816,32892,32915,29137,48932,74002,75627,47664,44286,16610,33802,39698,103594,54093,61463,34872,67725,32114,58102,91651,84663,37838,69301,47403,73159,84121,80440,75773,75186,68653,78248,70684,58195,90472,61144,37730,80186,54530,106596,40952,47141,52029]},{"sku":"22197","name":"Popcorn Holder","units":[1012,981,252,0,807,344,261,351,107,239,1040,1312,370,779,583,237,1042,564,784,232,310,372,381,1300,4562,533,410,437,345,430,636,157,621,436,2178,1735,518,826,956,516,570,682,1675,835,884,1164,2775,1156,3900,3145,2955,3275],"pence":[107315,83762,24998,0,60957,30606,23225,29185,12605,21745,80574,100496,29708,59533,48151,23889,158770,44820,59932,21072,24218,29956,34595,100204,333118,42263,33498,35481,29429,35120,52526,14749,49431,35084,160378,130783,42132,64594,77854,44692,63218,62858,130854,72755,80713,94193,210905,97532,539452,411095,257575,286837]},{"sku":"22469","name":"Heart Of Wicker Small","units":[869,404,204,0,366,1574,405,555,368,206,239,454,220,708,8,0,68,12,0,30,0,0,0,783,1205,421,366,261,154,236,336,317,302,125,199,149,78,117,130,237,359,1055,226,255,100,336,383,1042,305,361,213,809],"pence":[169675,72694,34762,0,57201,300309,69269,90491,63172,35918,43247,75810,34148,136596,2224,0,26202,2964,0,5934,0,0,0,120087,225317,73641,61722,41311,25380,37588,54076,55537,48434,24517,35643,25905,12870,19745,22802,38881,56803,197035,39096,39372,17156,49268,62443,182496,67547,86313,35661,153401]},{"sku":"20727","name":"Lunch Bag  Black Skull.","units":[154,88,25,0,168,191,187,178,103,77,116,180,168,185,114,176,447,82,147,87,144,282,369,243,127,208,180,241,405,171,448,235,306,316,369,416,275,417,187,277,302,422,235,332,347,150,134,108,266,389,351,285],"pence":[34874,18784,9070,0,29681,34909,34645,35079,18815,16428,22036,28527,26216,29269,20382,31025,72251,13530,27565,18574,24753,49329,66828,42577,26499,34885,36319,42399,64893,33676,78110,40229,51979,52705,62677,75907,49664,82031,52368,64487,58105,68257,41009,63626,58619,28556,22606,21458,51750,69728,64271,59469]},{"sku":"22411","name":"Jumbo Shopper Vintage Red Paisley","units":[282,244,57,0,108,168,106,136,114,113,182,198,134,135,244,345,301,53,155,235,162,169,525,404,338,85,188,144,231,289,198,93,315,118,410,239,363,312,155,284,335,552,489,213,250,91,156,91,627,290,356,340],"pence":[66002,48422,19251,0,29874,54140,35378,36424,28988,27703,37282,38008,27220,30685,52618,67379,64751,12329,42285,47825,39101,35767,125585,87327,74959,20960,55299,35487,51913,62512,58814,24059,69865,25569,80915,59317,72604,70001,40065,65397,77645,119476,103912,41969,55865,27743,38598,25933,129271,63365,77268,71665]},{"sku":"22960","name":"Jam Making Set With Jars","units":[172,249,40,0,74,192,213,195,112,91,342,114,295,205,251,205,130,88,288,79,45,89,102,256,48,73,122,133,86,83,66,88,264,419,75,93,294,46,89,114,216,275,187,149,262,66,124,300,148,163,186,350],"pence":[83960,103399,23330,0,31094,77318,89177,81295,46412,38895,133270,50274,118695,84969,100099,85569,73416,38820,116204,35595,18929,38033,42566,97024,22016,30437,50062,56953,38582,33679,29678,37412,100500,170379,30479,42573,133012,20162,42893,48878,87428,104387,77711,65785,105778,31086,52316,128328,66180,76671,87190,164022]},{"sku":"22961","name":"Jam Making Set Printed","units":[521,600,125,0,155,683,197,324,294,167,361,396,371,429,318,275,436,131,11,9,3,1,387,306,203,141,212,182,165,226,243,169,193,492,635,291,118,350,166,463,427,453,206,513,477,290,162,360,289,355,516,269],"pence":[89106,95575,21372,0,24194,91918,29853,45612,41814,26055,52265,56892,54819,60389,44742,39875,104154,20392,1779,1673,435,145,53195,42818,29435,20997,31476,27862,25397,31770,38731,26345,28905,73548,83027,42851,17294,47462,28614,63399,63571,68365,33182,70281,70109,45178,27538,56272,71067,87383,82676,56117]},{"sku":"82482","name":"Wooden Picture Frame White Finish","units":[118,262,19,0,101,100,64,116,179,93,128,69,86,101,249,175,198,113,221,64,55,135,267,291,214,211,163,99,70,178,67,143,370,306,234,187,86,274,390,110,188,208,143,154,130,292,129,512,190,181,142,216],"pence":[31847,63205,6100,0,22515,25346,17525,29647,44159,24023,30364,18800,22720,32744,60630,42349,48776,28815,52700,18248,14748,34010,70006,67543,50915,50797,47606,24755,21232,43837,20874,35086,86080,65070,55026,58613,23135,67092,84284,31373,52982,57054,43959,39408,37410,72180,38339,123500,55582,48780,46041,64071]},{"sku":"20728","name":"Lunch Bag Cars Blue","units":[93,218,23,0,149,245,96,140,204,69,129,114,79,161,94,353,427,216,186,141,112,240,321,276,169,208,302,127,324,378,590,211,510,248,411,414,238,343,190,238,248,263,235,167,143,238,275,101,162,195,396,146],"pence":[19950,36357,7718,0,26889,43401,18816,27812,34636,14609,25253,23770,13283,33013,17992,56479,74061,37281,40289,26905,21045,42730,65211,49429,40876,34872,63980,28899,51363,61928,103009,36387,82852,44725,70021,73426,43242,65201,38202,47117,48036,46939,40760,37733,29139,42897,47926,21877,34921,39621,62333,30293]}];
+'use strict';
+const WEEK=604800000;
+function ensure(ok,message='Invalid workbook. Save a single sheet of values as XLSX or CSV.') {
+  if(!ok) throw new Error(message);
+}
+function parseCSV(text){
+  const rows=[];
+  let field='',row=[],quoted=false,closed=false;
+  for(let i=0;i<=text.length;i++){
+    const c=i===text.length?'\n':text[i];
+    if(quoted){
+      if(c!=='"') field+=c;
+      else if(text[i+1]==='"'){field+='"';i++}
+      else {quoted=false;closed=true}
+    }else if(c===','||c==='\r'||c==='\n'){
+      row.push(field);field='';closed=false;
+      ensure(row.length<=5,'Use at most five columns.');
+      if(c!==','){
+        if(row.length>1||row[0].trim()) rows.push(row);
+        row=[];
+        if(c==='\r'&&text[i+1]==='\n')i++;
+      }
+    }else{
+      ensure(!closed,'Unexpected text after a quoted field.');
+      if(c==='"'){ensure(!field,'Invalid CSV quote.');quoted=true}
+      else field+=c;
+    }
+    ensure(field.length<=256 && rows.length<=5201,'File exceeds the template limits.');
+  }
+  ensure(!quoted,'Unclosed CSV quote.');
+  return rows;
+}
+function weeklyData(rows,excel=false){
+  const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+  const keys=['week','sku','product','units'];
+  const priced=head.includes('revenuegbp');
+  if(priced)keys.push('revenuegbp');
+  ensure(head.length===keys.length && keys.every(k=>head.includes(k)),'Use Week, SKU, Product, Units and optionally RevenueGBP.');
+  const records=new Map(), dates=new Set();
+  for(let i=1;i<rows.length;i++){
+    const msg='Data row '+(i+1)+' — ';
+    ensure(rows[i].length===keys.length,msg+'column count differs from the header.');
+    let [week,sku,name,qty,sales]=keys.map(k=>rows[i][head.indexOf(k)].trim());
+    if(excel && /^\d{1,5}$/.test(week))
+      week=new Date(Date.UTC(1899,11,30)+Number(week)*86400000).toISOString().slice(0,10);
+    const d=new Date(week+'T00:00:00Z');
+    ensure(/^(19[1-9]\d|20\d\d)-\d\d-\d\d$/.test(week) && Number.isFinite(+d)
+      && d.toISOString().slice(0,10)===week && d.getUTCDay()===1,msg+'use a Monday such as 2025-01-06.');
+    ensure(/^[a-zA-Z0-9_.-]{1,40}$/.test(sku),msg+'invalid SKU.');
+    ensure(name && name.length<=100 && !/[\x00-\x1f]/.test(name),msg+'check the product name.');
+    ensure(/^\d+$/.test(qty)&&Number(qty)<=1e8,msg+'units must be a non-negative integer up to 100 million.');
+    if(!records.has(sku)) records.set(sku,{sku,name,byWeek:new Map()});
+    const item=records.get(sku);
+    ensure(item.name===name,msg+'product name changed for the same SKU.');
+    ensure(!item.byWeek.has(+d),msg+'duplicate SKU and week.');
+    let pence=null;
+    if(priced){
+      ensure(/^\d{1,10}(?:\.\d{1,2})?$/.test(sales),msg+'enter nonnegative GBP with up to two decimal places.');
+      const [whole,part='']=sales.split('.');
+      pence=Number(whole)*100+Number(part.padEnd(2,'0'));
+      ensure(Number(qty)>0||pence===0,msg+'sales require units.');
+    }
+    item.byWeek.set(+d,{units:Number(qty),pence});dates.add(+d);
+    ensure(records.size<=100 && dates.size<=52,'Use up to 100 SKUs and 52 weeks.');
+  }
+  const weeks=[...dates].sort((a,b)=>a-b);
+  ensure(weeks.length>=8 && weeks.every((t,i)=>t===weeks[0]+i*WEEK),'Include 8–52 consecutive Mondays.');
+  const items=Array.from(records.values(),({sku,name,byWeek})=>{
+    ensure(byWeek.size===weeks.length,'Every SKU needs every week. Enter 0 for confirmed zero sales.');
+    return {sku,name,units:weeks.map(t=>byWeek.get(t).units),...(priced?{pence:weeks.map(t=>byWeek.get(t).pence)}:{})};
+  });
+  return {items,start:weeks[0]};
+}
+const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+async function readSales(file){
+  ensure(file.size>0 && file.size<=2097152,'Choose a nonempty file up to 2 MiB.');
+  const excel=/\.xlsx$/i.test(file.name);
+  ensure(excel||/\.csv$/i.test(file.name),'Choose an .xlsx or .csv file.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  return weeklyData(excel?await sheetRows(bytes):parseCSV(decode(bytes)),excel);
+}
+if(typeof module!=='undefined')module.exports={parseCSV,weeklyData,readSales,zipReader};
+
+// Read only the named workbook parts in memory, never extract paths to disk.
+function zipReader(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+  const end=bytes.length-22, entries=new Map();
+  ensure(end>=0 && u32(end)===0x06054b50 && !u16(end+20) && !u32(end+4));
+  const count=u16(end+10);
+  let p=u32(end+16), total=0;
+  ensure(count<=128 && p+u32(end+12)===end);
+  for(let i=0;i<count;i++){
+    ensure(p+46<=end && u32(p)===0x02014b50 && !(u16(p+8)&1));
+    const length=u16(p+28),name=decode(bytes.subarray(p+46,p+46+length));
+    const size=u32(p+24),packed=u32(p+20),at=u32(p+42),method=u16(p+10);
+    total+=size;
+    ensure(size<=4000000 && total<=12000000,'Workbook expands beyond the size limit.');
+    ensure(!entries.has(name) && !/vbaproject|externallinks/i.test(name));
+    entries.set(name,{at,size,packed,method,crc:u32(p+16)});
+    p+=46+length+u16(p+30)+u16(p+32);
+  }
+  ensure(p===end);
+  return async name=>{
+    if(!entries.has(name))return null;
+    const {at,size,packed,method,crc}=entries.get(name);
+    ensure(at+30<=bytes.length && u32(at)===0x04034b50 && [0,8].includes(method) && method===u16(at+8));
+    const start=at+30+u16(at+26)+u16(at+28);
+    ensure(start+packed<=u32(end+16) && decode(bytes.subarray(at+30,at+30+u16(at+26)))===name);
+    const raw=bytes.subarray(start,start+packed);
+    let out=raw;
+    if(method===8){
+      out=new Uint8Array(size);
+      const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader=stream.getReader();
+      let offset=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(offset+value.length>size){await reader.cancel();ensure(false)}
+        out.set(value,offset);offset+=value.length;
+      }
+      ensure(offset===size);
+    }
+    ensure(out.length===size);
+    let checksum=-1;
+    for(const byte of out){
+      checksum^=byte;
+      for(let bit=0;bit<8;bit++)checksum=(checksum>>>1)^((checksum&1)?0xedb88320:0);
+    }
+    ensure((~checksum>>>0)===crc,'Workbook integrity check failed.');
+    return decode(out);
+  };
+}
+async function sheetRows(bytes){
+  const read=zipReader(bytes);
+  function xml(s){
+    ensure(s && !/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(s));
+    const doc=new DOMParser().parseFromString(s,'application/xml');
+    ensure(!doc.querySelector('parsererror'));
+    return doc;
+  }
+  const tags=(node,tag)=>Array.from(node.getElementsByTagNameNS('*',tag));
+  const book=xml(await read('xl/workbook.xml')), sheets=tags(book,'sheet');
+  ensure(sheets.length===1,'Import one worksheet at a time.');
+  ensure(!/^(1|true)$/i.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')),'Use the Excel 1900 date system.');
+  const id=Array.from(sheets[0].attributes).find(a=>a.localName==='id')?.value;
+  const rels=xml(await read('xl/_rels/workbook.xml.rels'));
+  const target=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===id)?.getAttribute('Target');
+  ensure(id && /^(\/xl\/)?worksheets\/sheet\d+\.xml$/.test(target));
+  const sheet=xml(await read(target.startsWith('/')?target.slice(1):'xl/'+target));
+  ensure(!tags(sheet,'f').length,'Replace formulas with values before importing.');
+  const strings=await read('xl/sharedStrings.xml');
+  const rich=x=>tags(x,'t').map(t=>t.textContent).join('');
+  const shared=strings?tags(xml(strings),'si').map(rich):[];
+  const rows=[];
+  for(const r of tags(sheet,'row')){
+    const row=Array(rows[0]?.length||4).fill(''),seen=new Set();
+    for(const c of tags(r,'c')){
+      const type=c.getAttribute('t')||'n';
+      let v=type==='inlineStr'?rich(c):tags(c,'v')[0]?.textContent;
+      if(v===undefined)continue;
+      const ref=c.getAttribute('r');
+      ensure(/^[A-E]\d+$/.test(ref) && !seen.has(ref[0]),'Use only columns A through E.');
+      seen.add(ref[0]);
+      if(type==='s'){
+        ensure(/^\d+$/.test(v)&&Number(v)<shared.length);
+        v=shared[Number(v)];
+      }else if(type==='d')v=v.replace(/T00:00:00(?:\.0+)?Z?$/,'');
+      else ensure(['n','inlineStr','str'].includes(type));
+      if(ref[0]==='E' && row.length<5 && rows.length)throw Error('Missing fifth header.');
+      row[ref.charCodeAt(0)-65]=v;
+    }
+    if(row.some(Boolean))rows.push(row);
+    ensure(rows.length<=5201);
+  }
+  return rows;
+}
+
+'use strict';
+// Questions can choose a known calculation and scope. No user SQL is accepted.
+const classify=typeof module==='undefined'?intent:require('./engine.js').intent;
+function resolveAsk(text,last,items,period){
+  if(typeof text!=='string'||text.length>180)return null;
+  let q=text.trim().replace(/[?!.]+$/,'').trim(), sku=last?.sku??null;
+  if(!q)return null;
+  const scope=q.match(/^(?:(.*?)\s+)??(?:for|only|what about|how about|show)\s+(?:sku\s+([a-zA-Z0-9_.-]{1,40})|(all products))$/i);
+  if(scope){
+    sku=scope[2]??null;
+    if(sku!==null && !items.some(x=>x.sku===sku))return null;
+    q=(scope[1]||'').trim();
+  }
+  const span=q.match(/^(?:(.*?)\s+)??(?:(?:what about|how about|for|over|in|same for)\s+)?(?:the )?(?:last )?(4|8|13|26) weeks$/i);
+  if(span){period=Number(span[2]);q=(span[1]||'').trim()}
+  if(![4,8,13,26].includes(period)||period*2>items[0].units.length)return null;
+  const key=q?classify(q.replace(/^(?:and |what about |how about )/i,'')):last?.key;
+  return key?{key,sku,period}:null;
+}
+function sqlFor(plan,start,count){
+  const {key,period:n,sku}=plan;
+  if(!['volume','leaders','gains','losses','peak'].includes(key)||
+      ![4,8,13,26].includes(n)||!Number.isInteger(count)||count<2*n||count>52||
+      !Number.isSafeInteger(start)||start%86400000!==0||new Date(start).getUTCDay()!==1||
+      !(sku===null || (typeof sku==='string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(sku))))
+    throw Error('Invalid query plan');
+  const iso=i=>new Date(start+i*604800000).toISOString().slice(0,10);
+  const first=iso(count-2*n),cut=iso(count-n),end=iso(count);
+  const where="WHERE week >= :first AND week < :end"+(sku===null?'':' AND sku = :sku');
+  const params={':first':key==='peak'?cut:first,':end':end};
+  if(sku!==null)params[':sku']=sku;
+  if(key==='peak')return {params,sql:[
+    'SELECT week, SUM(units) AS total','FROM weekly_sales',where,
+    'GROUP BY week','ORDER BY total DESC, week ASC','LIMIT 5'
+  ].join('\n')};
+  params[':cut']=cut;
+  const grouped=key!=='volume';
+  const lines=[
+    'WITH totals AS (',
+    '  SELECT '+(grouped?'sku, product,':''),
+    '    SUM(CASE WHEN week >= :cut THEN units ELSE 0 END) AS current_units,',
+    '    SUM(CASE WHEN week < :cut THEN units ELSE 0 END) AS previous_units',
+    '  FROM weekly_sales','  '+where
+  ];
+  if(grouped)lines.push('  GROUP BY sku, product');
+  lines.push(')','SELECT *, current_units - previous_units AS delta','FROM totals');
+  if(key==='gains')lines.push('WHERE current_units > previous_units');
+  if(key==='losses')lines.push('WHERE current_units < previous_units');
+  if(grouped)lines.push('ORDER BY '+(key==='leaders'?'current_units DESC':key==='gains'?'delta DESC':'delta ASC')+', sku ASC','LIMIT 5');
+  return {sql:lines.join('\n'),params};
+}
+if(typeof module!=='undefined')module.exports={resolveAsk,sqlFor};
+
+'use strict';
+function retailBrief(a,key,n,weekLabel){
+  const count=x=>x.toLocaleString('en-US');
+  const move=a.delta>0?'rose':a.delta<0?'fell':'held steady';
+  const pct=a.pct===null?'': ' ('+Math.abs(a.pct).toFixed(1)+'%)';
+  const diff=a.delta?' by '+count(Math.abs(a.delta))+' units'+pct:'';
+  const lead='Sales '+move+diff+' from '+count(a.prior)+' to '+count(a.now)+' units.'+
+    (a.prior===0?' The prior period had no sales, so percentage growth is undefined.':'');
+  const top=a.ranked[0];
+  const peak=a.highest===0?'No units sold during the selected period.':
+    'The highest weekly total was '+count(a.highest)+' units '+(a.peaks.length>1?
+      'in '+a.peaks.length+' weeks.':'in the week starting '+weekLabel(a.peaks[0])+'.');
+  const scope=a.rows.length;
+  const improved=a.rows.filter(r=>r.delta>0).length;
+  let focus=peak;
+  if(key==='gains'||key==='losses'){
+    const rising=key==='gains';
+    const verb=rising?'gained':'lost';
+    focus=top?top.name+' ('+top.sku+') '+verb+' '+count(Math.abs(top.delta))+' units, moving from '+
+      count(top.prior)+' to '+count(top.now)+'.':'No product '+verb+' units.';
+    if(scope>1 && top)focus+=' '+a.ranked.length+' of '+scope+' products '+verb+' volume.';
+  }else if(key==='leaders'&&a.now>0){
+    const ties=a.ranked.filter(r=>r.now===top.now).length;
+    focus=ties>1?ties+' products tied at '+count(top.now)+' units each.':
+      top.name+' ('+top.sku+') accounted for '+(100*top.now/a.now).toFixed(1)+'% of units sold.';
+  }else if(key==='volume'&&scope>1){
+    focus=improved+' of '+scope+' products increased sales. '+peak;
+  }
+  const paired=n<=13 && key!=='peak' && key!=='volume';
+  return {lead,focus,paired,move,reason:paired?'Paired bars compare the same week of each period.':
+    'A timeline shows the sequence of weekly totals across both periods.'};
+}
+
+// The model receives only a direction and a known analysis type, never file or prompt text.
+async function suggestReview(model,move,key,signal){
+  if(!model || await model.availability()!=='available')return null;
+  if(signal.aborted)return null;
+  const session=await model.create({signal});
+  try{
+    const prompt='Propose one short question a retail analyst could investigate next. '+
+      'Unit sales '+move+'. Analysis type: '+key+'. Ask about a possible explanation without assuming it is true. '+
+      'Return one question only, no figures, no names, no markdown.';
+    const reply=(await session.prompt(prompt,{signal})).trim();
+    return /^[^<>?\d\r\n]{8,200}\?$/.test(reply)?reply:null;
+  }finally{session.destroy()}
+}
+if(typeof module!=='undefined')module.exports={retailBrief,suggestReview};
+
+'use strict';
+// One pooled ridge fit per forecast origin. Each row is a product-week.
+function demand(items) {
+  const n=items[0].units.length;
+  if(n<28)return null;
+  const avg=(v,t,w)=>v.slice(t-w,t).reduce((a,b)=>a+b,0)/w;
+  const labels=['Last week','4-week mean','8-week mean','13-week mean','Log ridge regression'];
+  const size=6;
+  const gram=Array.from({length:size},(_,i)=>Array.from({length:size+1},(_,j)=>i===j&&i>0?10:0));
+  function solve(){
+    const a=gram.map(row=>row.slice());
+    for(let i=0;i<size;i++){
+      const d=a[i][i];
+      for(let j=i;j<=size;j++)a[i][j]/=d;
+      for(let k=0;k<size;k++)if(k!==i){
+        const f=a[k][i];
+        for(let j=i;j<=size;j++)a[k][j]-=f*a[i][j];
+      }
+    }
+    return a.map(row=>row[size]);
+  }
+  const span=Math.min(8,Math.floor((n-20)/2));
+  const rows=[];
+  for(let t=13;t<=n;t++){
+    const beta=t>=n-2*span?solve():null;
+    const week=[];
+    for(const {units:v} of items){
+      const means=[1,4,8,13].map(w=>avg(v,t,w));
+      const scale=Math.max(1,means[3]);
+      const x=[1,...[...means.slice(0,3),v[t-2],v[t-3]].map(a=>Math.log1p(a/scale))];
+      if(beta){
+        const fit=beta.reduce((s,b,i)=>s+b*x[i],0);
+        week.push({values:[...means,Math.min(1e8,Math.max(0,Math.expm1(fit)*scale))],actual:v[t]});
+      }
+      if(t<n)for(let i=0;i<size;i++){
+        for(let j=0;j<size;j++)gram[i][j]+=x[i]*x[j];
+        gram[i][size]+=x[i]*Math.log1p(v[t]/scale);
+      }
+    }
+    if(beta)rows.push(week);
+  }
+  const errors=weeks=>labels.map((_,m)=>weeks.reduce((s,w)=>s+w.reduce((a,r)=>a+Math.abs(r.actual-r.values[m]),0),0));
+  const validation=errors(rows.slice(0,span));
+  const best=validation.indexOf(Math.min(...validation));
+  const history=rows.slice(span,-1);
+  const actual=history.flat().reduce((s,r)=>s+r.actual,0);
+  return {labels,span,best,history,next:rows.at(-1),validation,
+    wape:errors(history).map(x=>actual?x/actual:null)};
+}
+if(typeof module!=='undefined')module.exports={demand};
+
+const baskets=[{"sku":"85123A","links":[["21733",337,19.7,5.59,"Red Hanging Heart T-Light Holder"],["22804",267,15.6,5.85,"Candleholder Pink Hanging Heart"],["22470",270,15.8,3.3,"Heart Of Wicker Large"]],"tests":390,"hits":172,"popular":120},{"sku":"22423","links":[["22697",406,26,4.57,"Green Regency Teacup And Saucer"],["22699",414,26.6,4.46,"Roses Regency Teacup And Saucer"],["22698",302,19.4,4.62,"Pink Regency Teacup And Saucer"]],"tests":348,"hits":111,"popular":123},{"sku":"85099B","links":[["22386",671,41.4,5.96,"Jumbo Bag Pink Polkadot"],["21931",578,35.6,5.35,"Jumbo Storage Bag Suki"],["22411",546,33.7,5.27,"Jumbo Shopper Vintage Red Paisley"]],"tests":396,"hits":233,"popular":120},{"sku":"47566","links":[["23298",410,27.4,4.22,"Spotty Bunting"],["47566B",187,12.5,5.29,"Tea Time Party Bunting"],["85123A",361,24.1,2.02,"White Hanging Heart T-Light Holder"]],"tests":163,"hits":87,"popular":77},{"sku":"20725","links":[["22384",495,39.5,6.36,"Lunch Bag Pink Polkadot"],["22383",519,41.4,5.75,"Lunch Bag Suki Design"],["20727",488,38.9,5.7,"Lunch Bag  Black Skull."]],"tests":260,"hits":191,"popular":140},{"sku":"84879","links":[["21136",194,18.2,9.39,"Painted Metal Pears Assorted"],["85123A",262,24.6,2.06,"White Hanging Heart T-Light Holder"],["22178",172,16.1,2.77,"Victorian Glass Hanging T-Light"]],"tests":328,"hits":109,"popular":103},{"sku":"22720","links":[["22722",313,29.2,6.45,"Set Of 6 Spice Tins Pantry Design"],["22666",286,26.7,4.61,"Recipe Box Pantry Yellow Design"],["23243",182,17,7.23,"Set Of Tea Coffee Sugar Tins Pantry"]],"tests":286,"hits":169,"popular":153},{"sku":"21212","links":[["84991",358,34.3,7.47,"60 Teatime Fairy Cake Cases"],["21213",292,28,7.76,"Pack Of 72 Skull Cake Cases"],["21977",333,31.9,6.67,"Pack Of 60 Pink Paisley Cake Cases"]],"tests":226,"hits":135,"popular":103},{"sku":"22383","links":[["20725",519,50.3,5.75,"Lunch Bag Red Retrospot"],["20728",443,43,6.73,"Lunch Bag Cars Blue"],["20727",453,43.9,6.43,"Lunch Bag  Black Skull."]],"tests":217,"hits":174,"popular":111},{"sku":"22457","links":[["22456",159,16.4,6.19,"Natural Slate Chalkboard Large"],["22488",141,14.6,6.48,"Natural Slate Rectangle Chalkboard"],["22469",232,24,3.83,"Heart Of Wicker Small"]],"tests":233,"hits":92,"popular":115},{"sku":"22386","links":[["85099B",671,67.6,5.96,"Jumbo Bag Red Retrospot"],["21931",429,43.2,6.49,"Jumbo Storage Bag Suki"],["20712",356,35.9,7.5,"Jumbo Bag Woodland Animals"]],"tests":197,"hits":149,"popular":149},{"sku":"21931","links":[["22411",438,46,7.19,"Jumbo Shopper Vintage Red Paisley"],["85099B",578,60.7,5.35,"Jumbo Bag Red Retrospot"],["20712",374,39.2,8.2,"Jumbo Bag Woodland Animals"]],"tests":190,"hits":142,"popular":137},{"sku":"22197","links":[["85099B",298,31.2,2.75,"Jumbo Bag Red Retrospot"],["21992",129,13.5,5.62,"Vintage Paisley Stationery Set"],["21935",137,14.4,5.28,"Suki  Shoulder Bag"]],"tests":365,"hits":105,"popular":164},{"sku":"22469","links":[["22470",393,43.9,9.16,"Heart Of Wicker Large"],["22457",232,25.9,3.83,"Natural Slate Heart Chalkboard"],["85123A",306,34.2,2.86,"White Hanging Heart T-Light Holder"]],"tests":251,"hits":123,"popular":100},{"sku":"20727","links":[["22384",444,45.4,7.32,"Lunch Bag Pink Polkadot"],["22383",453,46.4,6.43,"Lunch Bag Suki Design"],["20725",488,49.9,5.7,"Lunch Bag Red Retrospot"]],"tests":253,"hits":181,"popular":121},{"sku":"22411","links":[["21931",438,47.9,7.19,"Jumbo Storage Bag Suki"],["85099B",546,59.7,5.27,"Jumbo Bag Red Retrospot"],["21929",343,37.5,7.61,"Jumbo Bag Pink Vintage Paisley"]],"tests":208,"hits":134,"popular":140},{"sku":"22960","links":[["22961",355,40.2,6.35,"Jam Making Set Printed"],["22720",288,32.6,4.35,"Set Of 3 Cake Tins Pantry Design"],["22666",240,27.2,4.7,"Recipe Box Pantry Yellow Design"]],"tests":196,"hits":122,"popular":104},{"sku":"22961","links":[["22960",355,39.2,6.35,"Jam Making Set With Jars"],["22666",223,24.6,4.26,"Recipe Box Pantry Yellow Design"],["22720",251,27.7,3.7,"Set Of 3 Cake Tins Pantry Design"]],"tests":191,"hits":123,"popular":112},{"sku":"82482","links":[["82494L",361,42,9.26,"Wooden Frame Antique White"],["82486",160,18.6,5.9,"3 Drawer Antique White Wood Cabinet"],["82483",144,16.7,6.4,"Wood 2 Drawer Cabinet White Finish"]],"tests":198,"hits":128,"popular":96},{"sku":"20728","links":[["22384",422,46.2,7.44,"Lunch Bag Pink Polkadot"],["22383",443,48.5,6.73,"Lunch Bag Suki Design"],["20727",414,45.3,6.64,"Lunch Bag  Black Skull."]],"tests":201,"hits":138,"popular":97}];
+const el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('en-US');
+const signed=x=>(x>0?'+':'')+fmt(x);
+let active=snapshot, origin=Date.UTC(2010,11,6);
+const day=(week,offset=0)=>new Date(origin+week*WEEK+offset*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const range=(start,n)=>day(start)+' – '+day(start+n-1,6);
+const prompts={volume:'How many units sold?',leaders:'Top products by units',gains:'What drove growth?',losses:'Which products declined?',peak:'Best week?'};
+function add(parent,tag,text='',cls=''){
+  const node=document.createElement(tag);
+  node.textContent=text; if(cls) node.className=cls; parent.append(node); return node;
+}
+for (const [key,question] of Object.entries(prompts)) {
+  const btn=add(el('chips'),'button',question);
+  btn.dataset.key=key;
+  btn.onclick=()=>{el('q').value=question;render()};
+}
+let lastPlan=null, briefURL, pendingSuggestion;
+function render(){
+  pendingSuggestion?.abort();pendingSuggestion=null;
+  if(briefURL)URL.revokeObjectURL(briefURL);
+  el('aiResult').textContent='';
+  el('suggest').disabled=false;
+  const plan=resolveAsk(el('q').value,lastPlan,active,Number(el('period').value));
+  const key=plan?.key;
+  for(const b of el('chips').children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
+  el('answer').hidden=!key;
+  el('error').textContent=key?'':'I can compare units, rank products or find a peak week. Check the SKU and available weeks, or try a suggestion above.';
+  if(!key)return;
+  lastPlan=plan;
+  const n=plan.period;
+  el('period').value=String(n);
+  const selected=plan.sku===null?active:active.filter(x=>x.sku===plan.sku);
+  const count=selected[0].units.length, a=analyse(selected,n,key);
+  const query=sqlFor(plan,origin,count);
+  el('statement').textContent=query.sql;
+  el('bindings').textContent=Object.entries(query.params).map(([k,v])=>k+' = '+v).join('   ·   ');
+  el('context').textContent=(plan.sku===null?'All products':selected[0].name+' · SKU '+plan.sku)+' · '+n+' weeks';
+  el('next').replaceChildren();
+  const follow=(label,question)=>{
+    const b=add(el('next'),'button',label);
+    b.onclick=()=>{el('q').value=question;render()};
+  };
+  if(plan.sku!==null)follow('All products','For all products');
+  else if(a.ranked.length && key!=='peak')follow('Explore SKU '+a.ranked[0].sku,'For SKU '+a.ranked[0].sku);
+  const other=[8,13,26,4].find(x=>x!==n&&2*x<=count);
+  if(other)follow('Compare '+other+' weeks','What about '+other+' weeks?');
+  if(key!=='peak')follow('Find peak week','Best week?');
+  const t=(id,value)=>{el(id).textContent=value};
+  t('dates',range(count-n,n));
+  t('total',fmt(a.now)+' units');
+  t('comparison',signed(a.delta)+' units '+(a.pct===null?'':'('+signed(Number(a.pct.toFixed(1)))+'%)')+' vs '+fmt(a.prior)+' previously');
+  t('before',range(count-2*n,n));t('after',range(count-n,n));
+  const brief=retailBrief(a,key,n,day);
+  t('lead',brief.lead);t('focus',brief.focus);
+  const summary=['AnalystAI retail sales',el('source').textContent,el('context').textContent,
+    prompts[key],range(count-n,n)+' compared with '+range(count-2*n,n),'',brief.lead,brief.focus].join('\n');
+  briefURL=URL.createObjectURL(new Blob([summary],{type:'text/plain;charset=utf-8'}));
+  el('exportBrief').href=briefURL;
+  el('suggest').onclick=async()=>{
+    const controller=new AbortController();
+    pendingSuggestion=controller;
+    el('suggest').disabled=true;
+    t('aiResult','Checking the on-device model…');
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    const unavailable='On-device AI is unavailable. Try comparing a different period or checking the peak week.';
+    try{
+      const q=await suggestReview(globalThis.LanguageModel,brief.move,key,controller.signal);
+      if(!controller.signal.aborted)t('aiResult',q?'AI suggestion — '+q:unavailable);
+    }catch{
+      if(!controller.signal.aborted)t('aiResult',unavailable);
+    }finally{
+      clearTimeout(timeout);
+      if(pendingSuggestion===controller){
+        el('suggest').disabled=false;
+        if(controller.signal.aborted)t('aiResult','Suggestion cancelled. Try again.');
+      }
+    }
+  };
+  const paired=el('view').value==='auto'?brief.paired:el('view').value==='paired';
+  t('why',el('view').value==='auto'?brief.reason:paired?'Each pair shows the prior week first, then its current counterpart.':'Prior weeks appear first, followed by current weeks.');
+  el('bars').classList.toggle('paired',paired);
+  el('bars').replaceChildren();
+  const max=Math.max(1,...a.weeks);
+  const weekly=a.weeks.map((v,i)=>{
+    const label=day(count-2*n+i);
+
+    return [label,v];
+  });
+  const order=Array.from({length:2*n},(_,i)=>paired?Math.floor(i/2)+(i%2)*n:i);
+  for(const i of order){
+    const [label,v]=weekly[i];
+    const bar=add(el('bars'),'i','',i<n?'':'new');
+    bar.style.height=(100*v/max)+'%';bar.title=label+' · '+fmt(v)+' units';
+  }
+  const change=key==='gains'||key==='losses';
+  const peak=key==='peak';
+  const rows=peak?weekly.slice(n).sort((x,y)=>y[1]-x[1]):a.ranked.map(r=>[r.name,change?r.delta:r.now]);
+  t('intent',({peak:'Weekly peak',volume:'Unit sales',leaders:'Top sellers',gains:'Largest unit gains',losses:'Largest unit declines'})[key]);
+  const first=rows[0];
+  t('headline',peak?'Peak of '+fmt(a.highest)+' units':key==='volume'?'Sales '+(a.delta>0?'rose':a.delta<0?'fell':'held steady'):first?first[0]:'No matching products');
+  t('detail',peak?'Week starting '+a.peaks.map(i=>day(i)).join(', ')+'. Ranked by weekly units.':change?
+    rows.length+' of '+selected.length+(selected.length===1?' product ':' products ')+(key==='gains'?'gained':'lost')+' units versus the previous '+n+' weeks. Ranked by absolute change.':
+    'Top '+Math.min(rows.length,5)+' by volume sold '+fmt(sum(rows.slice(0,5).map(x=>x[1])))+' units in the selected period.');
+  el('list').replaceChildren();
+  for(const [label,value] of rows.slice(0,5)){
+    const item=add(el('list'),'div','','item'),line=add(item,'div','','line');
+    add(line,'span',label);add(line,'b',change?signed(value):fmt(value));
+    add(add(item,'div','','track'),'div','',value<0?'down':'').style.width=(100*Math.abs(value)/Math.max(1,Math.abs(first[1])))+'%';
+  }
+  t('method',(plan.sku!==null?'Filtered to SKU '+plan.sku+'. ':active===snapshot?'Selected by basket frequency in the first 36 weeks. ':'All SKUs from your file. ')+'Change = current units minus previous units. Percentage change uses previous units as the denominator. The chart shows weekly totals for the selected data.');
+  el('evidence').replaceChildren();
+  function table(labels,values){
+    const tab=add(el('evidence'),'table'),head=add(tab,'tr');
+    labels.forEach(s=>add(head,'th',s));
+    for(const row of values){
+      const tr=add(tab,'tr');row.forEach(x=>add(tr,'td',typeof x==='number'?fmt(x):x));
+    }
+  }
+  table(['Product / SKU','Previous','Current','Change'],a.rows.map(r=>[r.name+' · '+r.sku,r.prior,r.now,r.delta]));
+  table(['Week starting','Units'],weekly);
+}
+el('ask').onsubmit=e=>{e.preventDefault();if(!routeForecast(el('q').value))render()};
+el('view').onchange=()=>{if(lastPlan){el('q').value=prompts[lastPlan.key];render()}};
+el('period').onchange=()=>{if(tab===3)drawOverview();el('q').value=prompts[lastPlan?.key||'gains'];render()};
+render();
+
+const demoLabel=el('source').textContent;
+function activate(items,start,label){
+  validate(items);
+  active=items;origin=start;lastPlan=null;fit=null;
+  el('source').textContent=label;
+  el('reset').hidden=items===snapshot;
+  const count=items[0].units.length;
+  for(const option of el('period').options)option.disabled=Number(option.value)*2>count;
+  if(Number(el('period').value)*2>count)el('period').value='4';
+  el('issue').textContent='';
+  el('q').value=prompts.gains;
+  render();openPanel(tab);
+}
+el('pick').onclick=()=>el('file').click();
+el('reset').onclick=()=>activate(snapshot,Date.UTC(2010,11,6),demoLabel);
+async function importFile(file){
+  el('pick').disabled=el('reset').disabled=true;
+  el('issue').textContent='Checking file…';
+  try{
+    const {items,start}=await readSales(file);
+    const count=items[0].units.length;
+    activate(items,start,file.name+' · '+items.length+' SKUs · '+count+' weeks · '+rangeFrom(start,count));
+  }catch(error){
+    el('issue').textContent='Import failed. '+error.message+' Previous data retained.';
+  }finally{
+    el('file').value='';
+    el('pick').disabled=el('reset').disabled=false;
+  }
+}
+function rangeFrom(start,count){
+  const date=t=>new Date(t).toISOString().slice(0,10);
+  return date(start)+' to '+date(start+count*WEEK-86400000);
+}
+el('file').onchange=()=>{if(el('file').files.length)return importFile(el('file').files[0])};
+const sampleRows=['Week,SKU,Product,Units'];
+for(let w=0;w<8;w++){
+  const date=new Date(Date.UTC(2025,0,6)+w*WEEK).toISOString().slice(0,10);
+  sampleRows.push(date+',A1,Notebook,'+(10+w),date+',B2,Pen,'+(15-w));
+}
+el('sample').href=URL.createObjectURL(new Blob([sampleRows.join('\r\n')],{type:'text/csv'}));
+
+const panels=[...el('sections').children].slice(1).concat(el('sections').firstElementChild), choice=el('productChoice'), insights=el('insights');
+let tab=0, fit=null, model=0;
+const percent=v=>v===null?'N/A':(100*v).toFixed(1)+'%';
+const quantity=v=>fmt(Math.round(v));
+function openPanel(index){
+  tab=index;
+  panels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)));
+  el('sectionTitle').textContent=['Ask about unit sales','Forecast next week','Products bought together','Executive overview'][index];
+  el('sales').hidden=index!==0;
+  el('period').hidden=index===1||index===2;
+  el('overview').hidden=el('saveReport').hidden=el('actions').hidden=index!==3;
+  el('plannerTools').hidden=index!==1;
+  el('reply').textContent=el('forecastText').value='';
+  if(index===3)drawOverview();
+  el('forecastText').placeholder='Forecast next week for SKU '+active[0].sku;
+  el('planning').hidden=index===0||index===3;
+  el('forecastLink').hidden=index!==1||active!==snapshot;
+  choice.replaceChildren();insights.replaceChildren();
+  const allowed=index===1?active[0].units.length>=28:index===2&&active===snapshot;
+  choice.hidden=choice.labels[0].hidden=!allowed;
+  if(!index||index===3)return;
+  if(!allowed){
+    add(insights,'p',index===1?'Forecasting needs at least 28 complete weeks. Import a longer history or restore the demo.':'Weekly sales do not identify shared baskets. Restore the demo to explore historical product pairs.');
+    return;
+  }
+  if(index===1){
+    fit??=demand(active);model=fit.best;
+    add(choice,'option','All products').value='-1';
+  }
+  active.forEach((p,i)=>add(choice,'option',p.name+' · '+p.sku).value=String(i));
+  drawInsights();
+}
+function drawInsights(){
+  const index=Number(choice.value);
+  insights.replaceChildren();
+  if(tab===2){
+    const item=baskets[index];
+    add(insights,'p','Ranked by basket similarity in the first 44 weeks. A higher lift means the pair appeared together more often than expected from their separate frequencies.','muted');
+    for(const [sku,count,rate,lift,name] of item.links){
+      const card=add(insights,'article');
+      add(card,'div','SKU '+sku,'tag');add(card,'h2',name);
+      add(card,'p',fmt(count)+' shared baskets · '+rate.toFixed(1)+'% of baskets containing the selected product · '+lift.toFixed(2)+'× lift');
+    }
+    add(insights,'p',item.tests?'Across '+fmt(item.tests)+' eligible baskets in the last eight weeks, at least one suggestion appeared in '+percent(item.hits/item.tests)+' of baskets. The three most popular alternatives scored '+percent(item.popular/item.tests)+'.':'No eligible test baskets for this product.');
+    add(insights,'small','Only baskets with at least one other product count. Co-purchase does not establish incremental sales.');
+    return;
+  }
+  const n=active[0].units.length;
+  const scope=week=>index<0?week:[week[index]];
+  const total=(week,m)=>scope(week).reduce((sum,r)=>sum+(m===-1?r.actual:r.values[m]),0);
+  const actual=fit.history.reduce((s,w)=>s+total(w,-1),0);
+  const error=m=>actual?fit.history.reduce((s,w)=>s+scope(w).reduce((a,r)=>a+Math.abs(r.values[m]-r.actual),0),0)/actual:null;
+  const grid=add(insights,'div','','grid'),hero=add(grid,'article','','hero');
+  add(hero,'div','Week of '+day(n),'tag');
+  add(hero,'div',quantity(total(fit.next,model))+' units','big');
+  add(hero,'p',fit.labels[model]+(model===fit.best?' · Validation winner across all products':' · Alternative scenario'));
+  const rate=error(model);
+  add(hero,'small',rate===null?'No sales in the evaluation period. Error percentage is undefined.':percent(rate)+' weighted absolute error'+(rate>.3?' · Review before use':''));
+  const card=add(grid,'article');
+  add(card,'h2','Compare forecast errors');
+  add(card,'small','Last '+fit.span+' weeks · Lower is better');
+  fit.labels.forEach((name,i)=>{
+    const row=add(card,'div','','score'),v=error(i);
+    add(row,'span',name);const track=add(row,'i');
+    add(track,'b').style.width=Math.min(100,(v||0)*100)+'%';
+    add(row,'span',percent(v));
+  });
+  const controls=add(insights,'div','','choices');
+  fit.labels.forEach((name,i)=>{
+    const button=add(controls,'button',name);
+    button.setAttribute('aria-pressed',String(i===model));
+    button.onclick=()=>{model=i;el('reply').textContent='';drawInsights();insights.querySelector('[aria-pressed=true]').focus()};
+  });
+  const evidence=add(insights,'article');
+  add(evidence,'h2','Forecast vs actual');
+  const table=add(add(evidence,'div','','scroll'),'table');
+  const head=add(add(table,'thead'),'tr');
+  for(const name of ['Week starting','Forecast','Actual','Forecast − actual'])add(head,'th',name);
+  const body=add(table,'tbody');
+  fit.history.forEach((week,i)=>{
+    const tr=add(body,'tr'),p=total(week,model),a=total(week,-1);
+    for(const value of [day(n-fit.span+i),quantity(p),fmt(a),signed(Math.round(p)-a)])add(tr,'td',value);
+  });
+  add(evidence,'small','Each forecast uses only earlier weeks. Model selection uses the preceding '+fit.span+' weeks across all products. Error sums absolute product-level misses and divides by actual units. Values are rounded for display.');
+  add(insights,'p','Log ridge regression learns from prior sales across products. These historical comparisons are exploratory. The selected period in Sales analysis does not change this forecast.','muted');
+}
+panels.forEach((btn,i)=>btn.onclick=()=>openPanel(i));
+choice.onchange=()=>{el('reply').textContent='';drawInsights()};
+
+'use strict';
+function forecastQuestion(text,items,index,model,best){
+  if(typeof text!=='string'||text.length>180)return null;
+  let q=text.trim().replace(/[?!.]+$/,'').trim();
+  const scope=q.match(/(?:^|\s+)(?:(?:for|what about|how about|only|show)\s+)?(?:sku\s+([\w.-]{1,40})|(all products))$/i);
+  if(scope){
+    index=scope[2]?-1:items.findIndex(item=>item.sku===scope[1]);
+    if(scope[1]&&index<0)return null;
+    q=q.slice(0,scope.index).trim();
+  }
+  const method=q.match(/(?:^|\s+)(?:(?:using|use|with|try|switch to|what about|how about)\s+)?(?:the )?(ridge(?: regression)?|log ridge(?: regression)?|(?:4|8|13)[ -]week (?:mean|average)|last week|default(?: model)?|validation winner)$/i);
+  if(method){
+    const name=method[1].toLowerCase();
+    model=name.includes('ridge')?4:name==='last week'?0:parseInt(name)?[0,4,8,13].indexOf(parseInt(name)):best;
+    q=q.slice(0,method.index).trim();
+  }
+  if(!q&&!scope&&!method)return null;
+  if(q&&!/^(?:(?:please |can you )?(?:(?:show |give me )?(?:the )?(?:forecast|predict|estimate)(?: (?:unit sales|units|sales|demand))?(?: (?:for )?next week)?|next week(?:'s)?(?: forecast| sales| demand)?|how many units (?:will we sell|do you expect) next week|what(?:'s| is) (?:the )?forecast(?: for next week)?|how accurate(?: is (?:it|the forecast))?|(?:show )?(?:forecast )?error))$/i.test(q))return null;
+  return {index,model};
+}
+if(typeof module!=='undefined')module.exports={forecastQuestion};
+
+'use strict';
+function monitorSales(items,n){
+  const end=items[0].units.length, first=end-n;
+  const total=xs=>xs.reduce((s,x)=>s+x,0);
+  const priced=items.every(x=>Array.isArray(x.pence)&&x.pence.length===end);
+  const median=xs=>{
+    const v=xs.slice().sort((a,b)=>a-b);
+    return (v[3]+v[4])/2;
+  };
+  const alerts=[];
+  const products=items.map(({sku,name,units,pence})=>{
+    for(let i=Math.max(first,8);i<end;i++){
+      const history=units.slice(i-8,i),base=median(history);
+      const mad=median(history.map(v=>Math.abs(v-base)));
+      const diff=units[i]-base;
+      if(Math.abs(diff)>Math.max(5,base*.25,3.5*1.4826*mad))
+        alerts.push({sku,name,i,base,diff,units:units[i],sales:priced?pence[i]:null});
+    }
+    if(!priced)return null;
+    const now=total(pence.slice(first)),prior=total(pence.slice(first-n,first));
+    return {sku,name,now,prior,delta:now-prior};
+  });
+  alerts.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)||b.i-a.i);
+  const eligible=Math.min(n,Math.max(0,end-8))*items.length;
+  if(!priced)return {alerts,eligible,priced};
+  products.sort((a,b)=>b.now-a.now);
+  const now=total(products.map(p=>p.now)),prior=total(products.map(p=>p.prior));
+  const count=total(items.map(p=>total(p.units.slice(first))));
+  return {alerts,eligible,priced,products,now,prior,avg:count?now/count:null,
+          growth:prior?(now-prior)/prior:null};
+}
+if(typeof module!=='undefined')module.exports={monitorSales};
+
+function drawMonitor(parent,n){
+  const m=monitorSales(active,n), money=v=>v===null?'N/A':(v/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'});
+  const area=add(parent,'section','','performance');
+  add(area,'h2','Business performance');
+  const stats=add(area,'div','','kpis');
+  function metric(label,value,note){
+    const tile=add(stats,'article');
+    add(tile,'div',label,'tag');add(tile,'div',value,'big');add(tile,'small',note);
+  }
+  if(m.priced){
+    metric('Gross sales',money(m.now),money(m.prior)+' previously');
+    metric('Sales growth',percent(m.growth),money(m.now-m.prior)+' change');
+    metric('Sales per unit',money(m.avg),'Weighted by units sold');
+  }else{
+    const empty=add(stats,'article','','noSales');
+    add(empty,'h2','Sales value unavailable');
+    add(empty,'small','Add a RevenueGBP column with total gross sales per product and week. Unit monitoring still works.');
+  }
+  metric('Unit alerts',m.eligible?fmt(m.alerts.length):'N/A',m.eligible?'Across '+fmt(m.eligible)+' product weeks':'Needs 9 weeks of history');
+  const grid=add(area,'div','',m.priced?'grid':'');
+  function reportTable(card,head,rows){
+    const table=add(add(card,'div','','scroll'),'table'),tr=add(add(table,'thead'),'tr');
+    head.forEach(x=>add(tr,'th',x));
+    const body=add(table,'tbody');
+    for(const row of rows){
+      const line=add(body,'tr');
+      row.forEach(x=>add(line,'td',x));
+    }
+  }
+  if(m.priced){
+    const card=add(grid,'article');
+    add(card,'h2','Top products by gross sales');
+    reportTable(card,['Product','Sales','Change'],m.products.slice(0,5).map(p=>[p.name,money(p.now),money(p.delta)]));
+    add(card,'small',active===snapshot?'Positive merchandise lines only. Returns and cancellations are excluded.':'Gross weekly sales as supplied in the file.');
+  }
+  const card=add(grid,'article');
+  add(card,'h2','Unusual weekly demand');
+  if(m.alerts.length){
+    reportTable(card,['Product','Week','Units','Usual'],m.alerts.slice(0,5).map(r=>[r.name,day(r.i).slice(0,-5),fmt(r.units),fmt(r.base)]));
+    add(card,'small','Showing '+Math.min(m.alerts.length,5)+' of '+m.alerts.length+' alerts by absolute change from the prior eight-week median.');
+    if(m.alerts.length>5){
+      const more=add(card,'details');
+      add(more,'summary','View all alerts');
+      reportTable(more,['SKU','Week','Units','Usual'],m.alerts.map(r=>[r.sku,day(r.i),fmt(r.units),fmt(r.base)]));
+    }
+  }else add(card,'p',m.eligible?'No unusual demand detected in eligible weeks.':'Each check needs eight earlier weeks for that product.');
+  add(area,'p','Alerts flag changes exceeding all three thresholds of 5 units, 25% of the median and 3.5 scaled median absolute deviations. Check stock levels and promotions before drawing conclusions.','muted');
+}
+
+'use strict';
+function priorities(items,fit){
+  if(!fit)return [];
+  return items.map(({name,sku,units},i)=>{
+    const base=units.slice(-4).reduce((s,v)=>s+v,0)/4;
+    const predicted=fit.next[i].values[4];
+    const gap=predicted-base;
+    const actual=fit.history.reduce((s,w)=>s+w[i].actual,0);
+    const error=actual?fit.history.reduce((s,w)=>s+Math.abs(w[i].actual-w[i].values[4]),0)/actual:null;
+    const action=error===null||error>.30?'Check missing sales, promotions and unusual orders before changing stock.':
+      gap>0?'Compare stock on hand and incoming deliveries with expected demand.':
+      'Check for stockouts and expiring promotions before reducing replenishment.';
+    return {name,sku,predicted,base,error,gap,action};
+  }).filter(r=>Math.round(r.predicted)!==Math.round(r.base))
+    .sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)).slice(0,3);
+}
+function drawPriorities(box,items,fit){
+  const rows=priorities(items,fit);
+  if(!rows.length)return;
+  const card=add(box,'article','','notes');
+  add(card,'h2','Next week · Stock review');
+  add(card,'small','Largest gaps between the ridge model and the four-week average. This exploratory model may differ from the headline forecast. Check the data first when weighted error exceeds 30% or is unavailable.');
+  for(const r of rows){
+    const line=add(card,'p','','priority');
+    add(line,'strong',r.name+' · '+r.sku);
+    add(line,'span',' — '+quantity(r.predicted)+' units predicted vs '+quantity(r.base)+' recent average. '+r.action);
+    add(line,'br');
+    add(line,'small',fit.span+'-week weighted absolute error · '+(r.error===null?'Unavailable':percent(r.error)));
+  }
+}
+if(typeof module!=='undefined')module.exports={priorities};
+
+'use strict';
+let reportUrl;
+function comparisonChart(container,weekly,n,start){
+  const svgNS='http://www.w3.org/2000/svg';
+  const chart=document.createElementNS(svgNS,'svg');
+  chart.setAttribute('viewBox','0 0 540 235');
+  chart.setAttribute('role','img');
+  chart.setAttribute('aria-label','Weekly unit sales. Previous period '+weekly.slice(0,n).join(', ')+'. Current period '+weekly.slice(n).join(', '));
+  container.append(chart);
+  const shape=(tag,attrs,text='')=>{
+    const node=document.createElementNS(svgNS,tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    node.textContent=text;chart.append(node);return node;
+  };
+  const top=Math.max(4,Math.ceil(Math.max(...weekly)/4)*4);
+  const x=i=>70+445*i/(n-1),y=v=>194-172*v/top;
+  const style={fill:'#486860','font-size':14,'text-anchor':'middle'};
+  for(let j=0;j<=4;j++){
+    const v=top*j/4;
+    shape('line',{x1:70,x2:515,y1:y(v),y2:y(v),stroke:'#dfe9e5'});
+    shape('text',{...style,x:32,y:y(v)+5},v>=1e6?(v/1e6).toFixed(1)+'m':v>=1e3?(v/1e3).toFixed(1)+'k':fmt(v));
+  }
+  for(let j=0;j<4;j++){
+    const i=Math.round((n-1)*j/3);
+    shape('text',{...style,x:x(i),y:222},'W'+(i+1));
+  }
+  for(let k=0;k<2;k++){
+    const vs=weekly.slice(n*k,n*(k+1)), color=k?'#08795b':'#91a8a2';
+    shape('polyline',{points:vs.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:color,'stroke-width':k?4:3,'stroke-linejoin':'round','stroke-dasharray':k?'none':'7 5'});
+    vs.forEach((v,i)=>{
+      const dot=shape('circle',{cx:x(i),cy:y(v),r:n>13?3:5,fill:color,stroke:'white'});
+      const title=document.createElementNS(svgNS,'title');
+      title.textContent=day(start+k*n+i)+' · '+fmt(v)+' units';dot.append(title);
+    });
+  }
+}
+function drawOverview(){
+  const box=el('overview'),n=Number(el('period').value),end=active[0].units.length;
+  const a=analyse(active,n,'gains'),loss=analyse(active,n,'losses');
+  const current=range(end-n,n),prior=range(end-2*n,n);
+  el('cloudProof').hidden=active!==snapshot;
+  box.replaceChildren();
+  fit??=demand(active);
+  const forecast=fit?quantity(sum(fit.next.map(r=>r.values[fit.best]))):'N/A';
+  const rate=fit?.wape[fit.best]??null;
+  const stats=add(box,'div','','kpis');
+  function kpi(label,value,note,cls=''){
+    const tile=add(stats,'article');
+    add(tile,'div',label,'tag');add(tile,'div',value,'big '+cls);add(tile,'small',note);
+  }
+  kpi('Units sold',fmt(a.now),fmt(a.prior)+' in prior period');
+  kpi('Unit growth',a.pct===null?'N/A':signed(Number(a.pct.toFixed(1)))+'%',signed(a.delta)+' units',a.delta<0?'fall':'rise');
+  kpi('Products growing',a.ranked.length+' / '+active.length,loss.ranked.length+' declined');
+  kpi('Next week',forecast,fit?'Units · '+fit.labels[fit.best]:'Needs 28 weeks of data');
+  const grid=add(box,'div','','grid');
+  const chart=add(grid,'article');
+  add(chart,'h2','Weekly unit sales');
+  add(chart,'small',current);
+  comparisonChart(chart,a.weeks,n,end-2*n);
+  const legend=add(chart,'div','','legend');
+  add(legend,'span','Prior '+n+' weeks');add(legend,'span','Current '+n+' weeks');
+  const drivers=add(grid,'article');
+  add(drivers,'h2','Largest product shifts');add(drivers,'small','Ranked by absolute change in units');
+  const ranked=a.rows.slice().sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,5);
+  for(const row of ranked){
+    const item=add(drivers,'div','','item'),line=add(item,'div','','line');
+    add(line,'span',row.name);add(line,'b',signed(row.delta),row.delta<0?'fall':'rise');
+    const track=add(item,'div','','track');
+    add(track,'div','',row.delta<0?'down':'').style.width=100*Math.abs(row.delta)/(Math.abs(ranked[0].delta)||1)+'%';
+  }
+  drawMonitor(box,n);
+  const notes=add(box,'article','','notes');
+  add(notes,'h2','What to review');
+  const brief=retailBrief(a,'gains',n,day);
+  add(notes,'p',brief.lead+' '+brief.focus);
+  if(loss.ranked.length){
+    const r=loss.ranked[0];
+    add(notes,'p','Check availability and promotions for '+r.name+' ('+r.sku+'). It had the largest decline, down '+fmt(-r.delta)+' units. The sales data alone cannot establish why.');
+  }
+  if(fit)add(notes,'p','Week of '+day(end)+' · '+forecast+' forecast units across all products. '+(rate===null?'Weighted error is undefined because actual sales were zero.':percent(rate)+' weighted absolute error across the last '+fit.span+' weeks.')+(rate===null||rate>.30?' Review before ordering.':''));
+  add(notes,'small','Compared with '+prior+'. The forecast uses all available weeks and is independent of the comparison period.');
+  drawPriorities(box,active,fit);
+  if(reportUrl)URL.revokeObjectURL(reportUrl);
+  const markup=executiveBrief(box,current,prior);
+  reportUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));
+  el('saveReport').href=reportUrl;
+}
+function executiveBrief(box,current,prior){
+  const doc=document.implementation.createHTMLDocument('AnalystAI retail brief');
+  const csp=add(doc.head,'meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; style-src 'unsafe-inline'";
+  const viewport=add(doc.head,'meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';
+  add(doc.head,'style',document.querySelector('style').textContent);
+  const main=add(doc.body,'main');
+  add(main,'h1','AnalystAI · Retail brief');add(main,'p',current+' vs '+prior);
+  add(main,'p',active===snapshot?'UCI Online Retail · D. Chen · CC BY 4.0 · https://doi.org/10.24432/C5BW33 · Weekly merchandise units':'Imported weekly sales · '+active.length+' products','muted');
+  main.append(box.cloneNode(true));
+  return '<!doctype html>'+doc.documentElement.outerHTML;
+}
+
+function routeForecast(text){
+  if(!/\b(?:forecast|predict|next week|estimate demand)\b/i.test(text))return false;
+  const scope=lastPlan?.sku;
+  openPanel(1);
+  if(scope&&fit){choice.value=String(active.findIndex(x=>x.sku===scope));drawInsights()}
+  el('forecastText').value=text;
+  answerForecast();
+  return true;
+}
+function answerForecast(){
+  const reply=el('reply');
+  if(!fit){reply.textContent='Import 28 or more weeks to forecast demand.';return}
+  const plan=forecastQuestion(el('forecastText').value,active,Number(choice.value),model,fit.best);
+  if(!plan){
+    reply.textContent='Try “Forecast next week”, “Use ridge” or “For SKU '+active[0].sku+'”. Only one week ahead is supported.';
+    return;
+  }
+  choice.value=String(plan.index);model=plan.model;drawInsights();
+  const scope=plan.index<0?'All products':active[plan.index].name+' · '+active[plan.index].sku;
+  const select=week=>plan.index<0?week:[week[plan.index]];
+  const prediction=sum(select(fit.next).map(r=>r.values[model]));
+  const history=fit.history.flatMap(select);
+  const actual=sum(history.map(r=>r.actual));
+  const error=actual?sum(history.map(r=>Math.abs(r.values[model]-r.actual)))/actual:null;
+  reply.textContent=scope+' · '+fit.labels[model]+' estimates '+quantity(prediction)+' units for the week of '+day(active[0].units.length)+'. '+
+    (error===null?'Weighted error is undefined because actual sales were zero.':'Weighted absolute error was '+percent(error)+' over the last '+fit.span+' weeks.')+
+    (error===null||error>.30?' Review before ordering.':'');
+  el('forecastText').value='';
+}
+el('plannerAsk').onsubmit=e=>{e.preventDefault();answerForecast()};
+for(const prompt of ['Forecast next week','Use ridge','How accurate is it?','For all products']){
+  add(el('forecastPrompts'),'button',prompt).onclick=()=>{el('forecastText').value=prompt;answerForecast()};
+}
+el('toggleData').onclick=()=>{
+  el('importBox').hidden=!el('importBox').hidden;
+  el('toggleData').setAttribute('aria-expanded',String(!el('importBox').hidden));
+};
+el('explore').onclick=()=>{openPanel(0);el('q').focus()};
+el('outlook').onclick=()=>{openPanel(1);el('forecastText').focus()};
+openPanel(3);
+</script></body></html>

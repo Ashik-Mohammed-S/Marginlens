@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HASH'; connect-src https://ec.europa.eu; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AnalystAI · EU retail forecast</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f5;margin:0;font:16px/1.5 system-ui,sans-serif;color:#143f37}main{max-width:1040px;width:92%;margin:28px auto 56px}
+nav,header,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+a,button{color:#08654d;font:600 14px system-ui;cursor:pointer}button,.primary{border:1px solid #b6d2ca;background:white;padding:11px 15px;border-radius:8px}.primary{color:white;background:#096b57;text-decoration:none}button:disabled{opacity:.6}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;margin:22px 0 0}p{margin:6px 0 14px;color:#486660}h2{font-size:19px;margin:0 0 8px}
+#status,small,footer{font-size:14px;color:#486660}#status{margin:12px 0 18px}
+.grid,.story{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}.story{grid-template-columns:2fr 1fr}
+article,details{min-width:0;border-radius:14px;padding:20px;background:white;border:1px solid #dbe7e1}
+strong{display:block;font-size:34px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;margin-top:12px;fill:#486660;font:14px system-ui}
+summary{cursor:pointer;font-weight:650}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{border-bottom:1px solid #e3ece8;text-align:right;padding:8px 4px}td:first-child,th:first-child{text-align:left}
+footer{margin-top:22px}footer p{max-width:890px}
+@media(max-width:740px){.story{grid-template-columns:1fr}.grid{gap:6px}.grid article{padding:10px}strong{font-size:23px}.grid small{font-size:12px;display:block}.grid small:first-child{min-height:38px}article,details{padding:12px}table{font-size:12px}td,th{padding:8px 2px}}
+</style></head><body><main>
+<nav><a href="./">← AnalystAI overview</a><a href="AnalystAI-EU.pbix" download>Power BI · Oct 2026 snapshot</a><a href="reports.html">Report downloads</a></nav>
+<header><h1>EU retail volume</h1><div class="tools"><button id="check">Refresh</button><a class="primary" id="csv" download>Download CSV</a></div></header>
+<p>Monthly sales volume excluding motor vehicles and motorcycles. Seasonally and calendar adjusted, with 2021 set to 100.</p>
+<div role="status" id="status"></div>
+<div class="grid">
+<article><small id="latest"></small><strong id="value"></strong><small id="growth"></small></article>
+<article><small id="next"></small><strong id="forecast"></strong><small id="model"></small></article>
+<article><small>12-month MAE¹</small><strong id="mae"></strong><small id="base"></small></article>
+</div>
+<div class="story"><article><h2>One month ahead</h2>
+<small><b style="color:#00745e">━ Actual</b> &nbsp; <b style="color:#af591a">┄ Forecast</b> &nbsp; · &nbsp; Index points</small>
+<svg id="chart" viewBox="0 0 632 232" role="img" aria-label="Actual and forecast indices over 12 months. Values are listed below."></svg>
+</article><article><h2 id="flag"></h2><p id="detail"></p><small>Review when error exceeds the last-value baseline or rises more than 25% from the previous 12 months.</small></article></div>
+<details><summary>Monthly forecast results</summary><table><thead><tr><th>Month</th><th>Actual</th><th>Forecast</th><th>Abs. error</th><th>Window</th></tr></thead><tbody id="results"></tbody></table></details>
+<footer><p>¹ Mean absolute error in index points. Each month the model selects the 1, 3, 6 or 12-month average with the lowest error over the preceding 12 months. Ties favour shorter windows. Backtests use the latest revised series and can change after revisions.</p>
+<p>Source · <a href="https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/">Eurostat, sts_trtu_m</a> · EU27_2020 · G47 · VOL_SLS · SCA · I21. AnalystAI calculates the forecasts. This market series is separate from the 2011 product sample.</p>
+<p>On opening, this page requests the public index from Eurostat. A failed refresh preserves the last verified series. The CSV includes a final forecast row with no actual value.</p></footer>
+</main><script>CODE</script></body></html>

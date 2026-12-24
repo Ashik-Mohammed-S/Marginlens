@@ -1,0 +1,14 @@
+name: analystai
+version: '1.0.0'
+config-version: 2
+profile: analystai
+models:
+  analystai:
+    +materialized: table
+seeds:
+  analystai:
+    weekly_input:
+      +column_types:
+        sku: varchar
+        units: bigint
+        pence: bigint

@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {validate} from './series.mjs';
+const read=name=>readFileSync(new URL(name,import.meta.url),'utf8').replaceAll('\r\n','\n');
+const rows=validate(JSON.parse(read('snapshot.json')));
+const js=["'use strict';",'const SNAPSHOT='+JSON.stringify(rows)+';',...['series.mjs','model.mjs','client.mjs'].map(n=>read(n).replace(/^import .*$/gm,'').replace(/^export /gm,''))].join('\n');
+if(/<\/script/i.test(js))throw Error('Unexpected script delimiter');
+const hash=createHash('sha256').update(js).digest('base64');
+const html=read('market.html').replace('HASH',hash).replace('CODE',()=>js);
+writeFileSync(new URL('../pages/market.html',import.meta.url),html);

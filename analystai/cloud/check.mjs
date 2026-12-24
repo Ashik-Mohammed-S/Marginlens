@@ -1,0 +1,20 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import worker,{summary} from './worker.mjs';
+const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
+const db=new DatabaseSync(':memory:');
+db.exec(read('drizzle/0000_sales.sql'));
+const binding={prepare(sql){
+  const stmt=db.prepare(sql);
+  return {all:()=>({results:stmt.all()}),bind:(v)=>({run:()=>stmt.run(v)})};
+}};
+const check=()=>summary(binding,JSON.parse(read('../warehouse/facts.json')),JSON.parse(read('../warehouse/expected.json')));
+assert.equal((await check()).periods[0].current_pence,9902931);
+await check();
+assert.equal(db.prepare('select count(*) n from weekly_sales').get().n,1040);
+db.exec('update weekly_sales set pence=pence+1 where week_no=52');
+await assert.rejects(check,/reconciliation/);
+assert.equal((await worker.fetch(new Request('https://example.org/api/performance',{method:'POST'}),{})).status,405);
+db.close();
+console.log('Cloud SQL checked for initial load, repeat reads, drift and blocked writes');
