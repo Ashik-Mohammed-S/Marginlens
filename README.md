@@ -6,6 +6,10 @@
 
 The hosted web dashboard is public. Use Client briefing in its navigation for the presentation.
 
+## Analytics and validation
+
+The synthetic retail demo reports KPIs by month, region and category, with a reconciled margin bridge, contract exceptions and CSV exports. Five SQL models and 11 dbt tests compare an independent transformation with the Python reference. A separate local Power BI report uses historical public Medicaid aggregates; the hosted web app remains synthetic and scheduled refresh is pending.
+
 ## Power BI dashboard preview
 
 ![MarginLens Power BI pharmacy dashboard, filtered to 2024](docs/images/powerbi-pharmacy-dashboard.png)
