@@ -56,6 +56,9 @@ def analyse(rows, products):
 if __name__=='__main__':
     root=Path(__file__).parent
     products=[p['sku'] for p in json.loads((root/'data.json').read_text(encoding='utf8'))]
-    data=analyse(ingest.records(ingest.fetch(),'ABCDEFG'),products)
+    import churn
+    payload=ingest.fetch()
+    churn.run(payload,products)
+    data=analyse(ingest.records(payload,'ABCDEFG'),products)
     assert data==json.loads((root/'customers.json').read_text())
     print('Verified customer segments and associations against UCI')
