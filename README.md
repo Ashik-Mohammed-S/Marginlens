@@ -8,6 +8,8 @@ The hosted web dashboard is public. Use Client briefing in its navigation for th
 
 ## Retention campaigns
 
+[Try the CSV example](retention_lift/README.md#from-a-spreadsheet-to-a-decision) · [Download sample data](retention_lift/example.csv) · [Contribute](CONTRIBUTING.md)
+
 [Retention Lift](retention_lift/) compares randomized messages with no-message groups. Run the synthetic example to see why the most-clicked offer loses money. The standalone Python module includes an installable CLI, uncertainty intervals and tests. Its MIT licence applies only to that directory.
 
 ## Analytics and validation
