@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marginlens-retention-lift"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compare randomized content campaigns with holdouts and break-even costs"
 requires-python = ">=3.10"
 license = "MIT"
@@ -16,3 +16,7 @@ retention-lift = "retention_lift:main"
 
 [tool.setuptools]
 py-modules = ["retention_lift"]
+
+[project.urls]
+Source = "https://github.com/Ashik-Mohammed-S/Marginlens/tree/main/retention_lift"
+Issues = "https://github.com/Ashik-Mohammed-S/Marginlens/issues"

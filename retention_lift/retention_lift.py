@@ -1,5 +1,6 @@
 """Measure incremental contribution from independent randomized message tests."""
 import argparse
+import csv
 import json
 import math
 import sys
@@ -58,14 +59,63 @@ def evaluate(rows):
     return results
 
 
+def read_summary(path):
+    """Read a JSON array or a comma-separated aggregate export."""
+    if path.suffix.lower() != ".csv":
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        headers = reader.fieldnames or []
+        expected = {"content", "sent", "buyers", "clickers", "holdout",
+                    "holdout_buyers", "margin_minor", "cost_minor"}
+        if set(headers) != expected or len(headers) != len(expected):
+            raise ValueError("CSV needs exactly these columns: " + ", ".join(sorted(expected)))
+        rows = []
+        for index, row in enumerate(reader, 1):
+            if None in row or None in row.values():
+                raise ValueError(f"Row {index}: wrong number of columns")
+            for key in headers:
+                if key != "content":
+                    value = row[key].strip()
+                    if not (value.isascii() and value.isdecimal() and len(value) <= 13):
+                        raise ValueError(f"Row {index}: expected integer for {key}")
+                    row[key] = int(value)
+            rows.append(row)
+        return rows
+
+
+def write_csv(results, stream):
+    """Quote labels and escape spreadsheet formula prefixes."""
+    writer = csv.DictWriter(stream, fieldnames=list(results[0]), lineterminator="\n",
+                            quoting=csv.QUOTE_ALL)
+    writer.writeheader()
+    for result in results:
+        label = result["content"]
+        if label.startswith(("=", "+", "-", "@")):
+            label = "'" + label
+        writer.writerow(dict(result, content=label))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("summary", type=Path)
+    parser.add_argument("--format", choices=("json", "csv"), default="json")
+    parser.add_argument("--net-range", action="store_true",
+                        help="include net contribution bounds in minor units")
     args = parser.parse_args()
     try:
-        results = evaluate(json.loads(args.summary.read_text(encoding="utf-8-sig")))
-    except (ValueError, OSError) as error:
+        rows = read_summary(args.summary)
+        results = evaluate(rows)
+    except (ValueError, OSError, csv.Error) as error:
         parser.error(str(error))
+    if args.net_range:
+        for row, result in zip(rows, results):
+            scale = row["sent"] * row["margin_minor"]
+            for bound in ("lower", "upper"):
+                result[f"net_{bound}_minor"] = result[bound] * scale - row["cost_minor"]
+    if args.format == "csv":
+        write_csv(results, sys.stdout)
+        return
     json.dump(results, sys.stdout, indent=2, allow_nan=False)
     print()
 

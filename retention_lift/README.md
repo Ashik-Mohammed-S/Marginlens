@@ -14,6 +14,39 @@ python -m unittest -v
 
 For use in another project, run `python -m pip install ./retention_lift` from the repository root. Import `evaluate` from `retention_lift` or run `retention-lift path/to/summary.json`. The CLI prints JSON to standard output. Rates are fractions. Multiply lift by 100 to report percentage points.
 
+## From a spreadsheet to a decision
+
+Save the [sample table](example.csv) as UTF-8 CSV. From this directory run
+
+```sh
+python retention_lift.py example.csv --format csv --net-range > results.csv
+```
+
+Import results.csv with a comma delimiter. Format lift, lower, upper and break_even as percentages. Divide monetary columns by 100 for pounds or rupees. Keep the unrounded values for decisions.
+
+| Synthetic campaign | Estimated net | Adjusted net interval | What to check |
+| --- | ---: | ---: | --- |
+| Recipe email | £1,500 | £584 to £2,417 | Confirm the margin assumption before rollout |
+| Coupon banner | −£1,200 | −£2,072 to −£327 | Revisit discount cost |
+| Restock alert | £96 | −£368 to £549 | Both loss and gain remain plausible |
+
+The interval multiplies each lift bound by treatment size and contribution per buyer, then subtracts cost. For the recipe email, 150 additional buyers at £12 each yield £1,800 before costs. Change cost_minor from 30000 to 180000 in a copy and rerun all three tests. Estimated net drops to zero and the decision becomes inconclusive.
+
+CSV headers must match the sample exactly in any order. Use whole numbers without currency symbols or thousands separators. A bad row stops the entire batch with exit code 2. CSV output prefixes labels beginning with =, +, - or @ with an apostrophe. Use JSON for unchanged formula-like labels. Only open trusted files in a spreadsheet.
+
+### Python example
+
+After installation, run this from the directory holding example.csv.
+
+```python
+from pathlib import Path
+from retention_lift import evaluate, read_summary
+
+results = evaluate(read_summary(Path("example.csv")))
+assert results[1]["net_minor"] == -120000
+print(results[1]["decision"])  # below break-even
+```
+
 ## A synthetic retail experiment
 
 Three independent audiences each receive one randomized test over a fixed 30-day purchase window. Assume £12 contribution per extra buyer after variable costs. These are invented examples. They do not measure the effect of any live campaign.
@@ -47,6 +80,6 @@ This requires independent assignments, complete follow-up and a fixed analysis d
 
 ## Contribute
 
-Reproduce a problem with minimal invented counts, describe the expected result and add a regression test. Useful contributions include independent checks of interval coverage and adapters for aggregate experiment exports. Keep customer data out of commits, issues and test logs.
+Reproduce a problem with minimal invented counts, describe the expected result and add a regression test. Useful contributions include independent checks of interval coverage and additional tests for aggregate experiment exports. Keep customer data out of commits, issues and test logs.
 
 The [MIT licence](LICENSE) covers this directory only. Other repository content retains its existing terms.
