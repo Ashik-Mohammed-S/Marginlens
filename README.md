@@ -6,6 +6,10 @@
 
 The hosted web dashboard is public. Use Client briefing in its navigation for the presentation.
 
+## Retention campaigns
+
+[Retention Lift](retention_lift/) compares randomized messages with no-message groups. Run the synthetic example to see why the most-clicked offer loses money. The standalone Python module includes an installable CLI, uncertainty intervals and tests. Its MIT licence applies only to that directory.
+
 ## Analytics and validation
 
 The synthetic retail demo reports KPIs by month, region and category, with a reconciled margin bridge, contract exceptions and CSV exports. Five SQL models and 11 dbt tests compare an independent transformation with the Python reference. A separate local Power BI report uses historical public Medicaid aggregates; the hosted web app remains synthetic and scheduled refresh is pending.

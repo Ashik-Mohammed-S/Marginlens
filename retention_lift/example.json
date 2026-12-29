@@ -1,0 +1,5 @@
+[
+  {"content":"Recipe email","sent":5000,"buyers":650,"clickers":850,"holdout":5000,"holdout_buyers":500,"margin_minor":1200,"cost_minor":30000},
+  {"content":"Coupon banner","sent":5000,"buyers":525,"clickers":1520,"holdout":5000,"holdout_buyers":500,"margin_minor":1200,"cost_minor":150000},
+  {"content":"Restock alert","sent":1200,"buyers":138,"clickers":180,"holdout":1000,"holdout_buyers":100,"margin_minor":1200,"cost_minor":12000}
+]
